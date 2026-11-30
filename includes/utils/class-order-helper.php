@@ -27,7 +27,11 @@ class OrderHelper {
             throw new \Exception( __( 'Transaction ID is missing or invalid.', \WC_DNA_Payments::$text_domain ) );
         }
 
-        $charge_result = $this->get_transaction_status($order, $input['id'], $user_id);
+        $info  = $this->get_transaction_info( $order, $input['id'], $user_id );
+        $state = $info['state'] ?? '';
+        $charge_result = in_array( $state, [ 'charged', 'authorized', 'verified' ], true )
+            ? 'success'
+            : ( 'not_found' === $state ? 'not_found' : 'failed' );
 
         if ( $input['success'] && $charge_result !== 'success' ) {
             throw new \Exception( __( 'No successful transaction has been processed for this order ID.', \WC_DNA_Payments::$text_domain ) );
@@ -36,6 +40,9 @@ class OrderHelper {
         if ( !$input['success'] && $charge_result !== 'failed' ) {
             throw new \Exception( __( 'No failed transaction has been processed for this order ID.', \WC_DNA_Payments::$text_domain ) );
         }
+
+        // Settlement comes from DNA's record (CHARGE = settled), never the browser payload
+        $input['settled'] = ( 'charged' === $state );
 
         $result = $this->process_payment( $order, $input, $source );
         $status = $result['status'];
@@ -484,20 +491,16 @@ class OrderHelper {
      * @return bool True if the transaction should be considered settled, false otherwise
      */
     public function determine_settlement_status( $input ) {
-        $transaction_type = $this->gateway->configHelper->get_transaction_type();
-        $settled = isset($input['settled']) ? (bool)$input['settled'] : false;
+        // Settlement follows DNA's result for this transaction, never the store's
+        $settled = ! empty( $input['settled'] );
 
-        if (in_array($transaction_type, ['SALE', 'AUTH'])) {
-            $settled = $transaction_type === 'SALE';
-        }
-
-        if ( in_array( $input['paymentMethod'], array(
+        if ( in_array( $input['paymentMethod'] ?? '', array(
             'paybybankapp',
             'ecospend',
             'alipay',
             'wechatpay',
             'astropay',
-        ) ) ) {
+        ), true ) ) {
             $settled = true;
         }
 

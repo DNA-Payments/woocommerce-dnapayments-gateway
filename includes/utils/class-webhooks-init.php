@@ -479,7 +479,6 @@ class WebhooksInit {
             $e->getMessage(),
             array(
                 'status' => $e->getCode() ? $e->getCode() : 500,
-                'plugin_version' => \WC_DNA_Payments::$version,
             )
         );
     }

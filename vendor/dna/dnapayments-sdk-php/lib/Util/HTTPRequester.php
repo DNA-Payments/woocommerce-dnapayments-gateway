@@ -14,7 +14,7 @@ class HTTPRequester
      * @param array $options
      * @return      HTTP-Response body or an empty string if the request fails or is empty
      */
-    public static function HTTPGet($url, array $headers, array $data = null)
+    public static function HTTPGet($url, array $headers, ?array $data = null)
     {
         return self::HTTPRequest('GET', $url, $headers, $data);
     }
@@ -39,7 +39,7 @@ class HTTPRequester
      * @return array HTTP-Response body or an empty string if the request fails or is empty
      * @throws \Exception
      */
-    public static function HTTPPut($url, array $headers, array $data = null)
+    public static function HTTPPut($url, array $headers, ?array $data = null)
     {
         return self::HTTPRequest('PUT', $url, $headers, $data);
     }
@@ -72,7 +72,12 @@ class HTTPRequester
         }
 
         if (self::$httpClient === null) {
-            self::$httpClient = new Client();
+            // Bound every request so a slow/unresponsive endpoint cannot hang the
+            // PHP worker (and the checkout/webhook request) indefinitely.
+            self::$httpClient = new Client([
+                'timeout'         => 20,
+                'connect_timeout' => 10,
+            ]);
         }
 
         $raw_response = self::$httpClient->request($method, $url, $options);

@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+
 /**
  * DNA Payments Cart and Checkout Blocks Support
  */
@@ -105,7 +110,7 @@ abstract class WC_Gateway_Base_DNA_Payments_Blocks_Support extends AbstractPayme
 		if ( function_exists( 'wp_set_script_translations' ) ) {
 			wp_set_script_translations(
 				$script_name,
-				WC_DNA_Payments::$text_domain,
+				'dna-payments-gateway-for-woocommerce',
 				WC_DNA_Payments::plugin_abspath() . 'languages/'
 			);
 		}

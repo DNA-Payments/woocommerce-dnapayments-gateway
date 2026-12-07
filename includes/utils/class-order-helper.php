@@ -24,17 +24,17 @@ class OrderHelper {
         $input = Helper::parse_json_to_array($result_string);
 
         if ( empty($input['id']) ) {
-            throw new \Exception( __( 'Transaction ID is missing or invalid.', \WC_DNA_Payments::$text_domain ) );
+            throw new \Exception( esc_html__( 'Transaction ID is missing or invalid.', 'dna-payments-gateway-for-woocommerce' ) );
         }
 
         $charge_result = $this->get_transaction_status($order, $input['id'], $user_id);
 
         if ( $input['success'] && $charge_result !== 'success' ) {
-            throw new \Exception( __( 'No successful transaction has been processed for this order ID.', \WC_DNA_Payments::$text_domain ) );
+            throw new \Exception( esc_html__( 'No successful transaction has been processed for this order ID.', 'dna-payments-gateway-for-woocommerce' ) );
         }
 
         if ( !$input['success'] && $charge_result !== 'failed' ) {
-            throw new \Exception( __( 'No failed transaction has been processed for this order ID.', \WC_DNA_Payments::$text_domain ) );
+            throw new \Exception( esc_html__( 'No failed transaction has been processed for this order ID.', 'dna-payments-gateway-for-woocommerce' ) );
         }
 
         $result = $this->process_payment( $order, $input, $source );
@@ -99,7 +99,8 @@ class OrderHelper {
                     throw new \Exception('Order with ID ' . $order_id . ' is already processed with status: ' . $status, 400);
                 }
 
-                $message = __( 'DNA Payments: Could not process payment. Source: ' . $source, \WC_DNA_Payments::$text_domain );
+                // translators: %s: source of the update.
+                $message = sprintf( __( 'DNA Payments: Could not process payment. Source: %s', 'dna-payments-gateway-for-woocommerce' ), $source );
                 $order->update_status( 'failed', $message );
                 $order->update_meta_data('_dnapayments_state', 'failed');
                 $order->save();
@@ -113,7 +114,8 @@ class OrderHelper {
                     $this->save_pay_pal_order_detail( $order, $input, true );
                 }
 
-                $message = __( 'Order with ID ' . $order_id . ' is already processed with status: ' . $status, \WC_DNA_Payments::$text_domain );
+                // translators: %1$s: order ID, %2$s: order status.
+                $message = sprintf( __( 'Order with ID %1$s is already processed with status: %2$s', 'dna-payments-gateway-for-woocommerce' ), $order_id, $status );
                 return [ 'status' => $status, 'message' => $message ];
             }
 
@@ -179,24 +181,28 @@ class OrderHelper {
             $new_status = $order->needs_processing() ? 'processing' : 'completed';
             if ( ! $order->payment_complete( $transaction_id ) ) {
                 $this->gateway->logger->error( 'Could not complete payment for order #' . $order_id .' with status ' . $status );
-                $order->add_order_note(sprintf(__('DNA Payments: Could not complete payment order with status %s. Source: %s.', \WC_DNA_Payments::$text_domain), $status, $source));
+                // translators: %1$s: payment status, %2$s: source of the update.
+                $order->add_order_note(sprintf(__('DNA Payments: Could not complete payment order with status %1$s. Source: %2$s.', 'dna-payments-gateway-for-woocommerce'), $status, $source));
                 $order->save();
-                throw new \Exception( 'Could not complete payment for order #' . $order_id .' with status ' . $status );
+                throw new \Exception( esc_html( 'Could not complete payment for order #' . $order_id . ' with status ' . $status ) );
             }
-            $order->add_order_note(sprintf(__( 'DNA Payments: Payment was charged (Transaction ID: %s). Order status updated from %s to %s. Source: %s.', \WC_DNA_Payments::$text_domain ), $transaction_id, ucfirst($status), ucfirst($new_status), $source ));
+            // translators: %1$s: transaction ID, %2$s: previous order status, %3$s: new order status, %4$s: source of the update.
+            $order->add_order_note(sprintf(__( 'DNA Payments: Payment was charged (Transaction ID: %1$s). Order status updated from %2$s to %3$s. Source: %4$s.', 'dna-payments-gateway-for-woocommerce' ), $transaction_id, ucfirst($status), ucfirst($new_status), $source ));
 
             if ($new_status === 'processing' && 'yes' === $this->gateway->get_option('enable_order_complete')) {
                 $old_status = $order->get_status();
                 $order->update_status('completed');
                 $new_status = 'completed';
                 // Log status change
-                $order->add_order_note(sprintf(__('DNA Payments: Order status updated from %s to %s.', \WC_DNA_Payments::$text_domain), ucfirst($old_status), ucfirst($new_status)));
+                // translators: %1$s: previous order status, %2$s: new order status.
+                $order->add_order_note(sprintf(__('DNA Payments: Order status updated from %1$s to %2$s.', 'dna-payments-gateway-for-woocommerce'), ucfirst($old_status), ucfirst($new_status)));
             }
         } else {
             $new_status = 'on-hold';
             $order->update_status('on-hold');
             $order->set_transaction_id( $transaction_id );
-            $order->add_order_note(sprintf(__( 'DNA Payments: Payment was authorized (Transaction ID: %s). Order status updated from %s to %s. Source: %s.', \WC_DNA_Payments::$text_domain ), $transaction_id, ucfirst($status), ucfirst($new_status), $source ));
+            // translators: %1$s: transaction ID, %2$s: previous order status, %3$s: new order status, %4$s: source of the update.
+            $order->add_order_note(sprintf(__( 'DNA Payments: Payment was authorized (Transaction ID: %1$s). Order status updated from %2$s to %3$s. Source: %4$s.', 'dna-payments-gateway-for-woocommerce' ), $transaction_id, ucfirst($status), ucfirst($new_status), $source ));
         }
 
         // Update metadata
@@ -230,7 +236,8 @@ class OrderHelper {
         // if the order status changed from pending to processing (on-hold), woocommerce automatically reduces stock
         if ($manage_stock_option !== 'yes' || $status !== 'pending') {
             wc_reduce_stock_levels($order_id);
-            $order->add_order_note( sprintf( __( 'DNA Payments: Order stock was reduced (Transaction ID: %s). Source: %s.', \WC_DNA_Payments::$text_domain ), $transaction_id, $source ) );
+            // translators: %1$s: transaction ID, %2$s: source of the update.
+            $order->add_order_note( sprintf( __( 'DNA Payments: Order stock was reduced (Transaction ID: %1$s). Source: %2$s.', 'dna-payments-gateway-for-woocommerce' ), $transaction_id, $source ) );
         }
 
         $order->save();
@@ -273,24 +280,27 @@ class OrderHelper {
 
             $old_status = $order->get_meta('paypal_status', true);
             if( ! empty($status) && $old_status !== $status ) {
-                $error_text .= sprintf(__( 'DNA Payments paypal status was changed from "%s" to "%s". ', \WC_DNA_Payments::$text_domain ), $old_status, $status);
+                // translators: %1$s: previous PayPal status, %2$s: new PayPal status.
+                $error_text .= sprintf(__( 'DNA Payments paypal status was changed from "%1$s" to "%2$s". ', 'dna-payments-gateway-for-woocommerce' ), $old_status, $status);
             }
 
             $old_capture_status = $order->get_meta('paypal_capture_status', true);
             if( ! empty($capture_status) && $old_capture_status !== $capture_status ) {
                 if($error_text === '') {
-                    $error_text .= sprintf(__( 'DNA Payments paypal capture status was changed from "%s" to "%s". ', \WC_DNA_Payments::$text_domain ), $old_capture_status, $capture_status);
+                    // translators: %1$s: previous PayPal capture status, %2$s: new PayPal capture status.
+                    $error_text .= sprintf(__( 'DNA Payments paypal capture status was changed from "%1$s" to "%2$s". ', 'dna-payments-gateway-for-woocommerce' ), $old_capture_status, $capture_status);
                 } else {
-                    $error_text .= sprintf(__( 'Capture status was changed from "%s" to "%s". ', \WC_DNA_Payments::$text_domain ), $old_capture_status, $capture_status);
+                    // translators: %1$s: previous PayPal capture status, %2$s: new PayPal capture status.
+                    $error_text .= sprintf(__( 'Capture status was changed from "%1$s" to "%2$s". ', 'dna-payments-gateway-for-woocommerce' ), $old_capture_status, $capture_status);
                 }
             }
 
             $old_reason = $order->get_meta('paypal_capture_status_reason', true);
             if( ! empty($reason) && $old_reason !== $reason) {
                 if($error_text === '') {
-                    $error_text .= __( 'DNA Payments paypal capture status reason was changed: ', \WC_DNA_Payments::$text_domain ). $reason . '.';
+                    $error_text .= __( 'DNA Payments paypal capture status reason was changed: ', 'dna-payments-gateway-for-woocommerce' ). $reason . '.';
                 } else {
-                    $error_text .= __( 'Reason:  ', \WC_DNA_Payments::$text_domain ) . $reason . '.';
+                    $error_text .= __( 'Reason:  ', 'dna-payments-gateway-for-woocommerce' ) . $reason . '.';
                 }
             }
 

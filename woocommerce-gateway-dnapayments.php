@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: WooCommerce DNA Payments Gateway
+ * Plugin Name: DNA Payments Gateway for WooCommerce
  * Plugin URI: https://www.dnapayments.com
  * Description: Take credit card payments on your store.
  * Version: 4.4.3
@@ -8,13 +8,12 @@
  * Author: DNA Payments Integration
  * Author URI: https://www.dnapayments.com
  *
- * Text Domain: woocommerce-gateway-dna
+ * Text Domain: dna-payments-gateway-for-woocommerce
  * Domain Path: /languages/
  *
- * Requires at least: 4.2
- * Tested up to: 6.5
+ * Requires at least: 6.1
  * WC requires at least: 4.8
- * WC tested up to: 9.4
+ * WC tested up to: 11.2
  * Requires PHP: 7.4
  * PHP tested up to: 8.3
  *
@@ -64,7 +63,7 @@ class WC_DNA_Payments {
 	public static $php_min_version = '7.4';
 
 	// Text Domain
-	public static $text_domain = 'woocommerce-gateway-dna';
+	public static $text_domain = 'dna-payments-gateway-for-woocommerce';
 
 	/**
 	 * Plugin bootstrapping.
@@ -110,13 +109,13 @@ class WC_DNA_Payments {
 			global $wp;
 
 			// Order status is sent via query string because the user might be redirected to the thank you page before the status is updated in the database. 
-			$status = isset($_GET['status']) ? sanitize_text_field($_GET['status']) : '';
+			$status = isset($_GET['status']) ? sanitize_text_field( wp_unslash( $_GET['status'] ) ) : '';
 			$order_id  = apply_filters( 'woocommerce_thankyou_order_id', absint( $wp->query_vars['order-received'] ) );
 
 			if ($order_id) {
 				$order = wc_get_order($order_id);
 				if ( ($order && $order->get_status() == 'failed') || ($status == 'failed')) {
-					return __( 'Order failed!', WC_DNA_Payments::$text_domain );
+					return __( 'Order failed!', 'dna-payments-gateway-for-woocommerce' );
 				}
 			}
 		}
@@ -124,9 +123,9 @@ class WC_DNA_Payments {
 	}
 
 	public static function custom_order_received_text($text, $order) {
-		$status = isset($_GET['status']) ? sanitize_text_field($_GET['status']) : '';
+		$status = isset($_GET['status']) ? sanitize_text_field( wp_unslash( $_GET['status'] ) ) : '';
 		if ($order && ($order->get_status() == 'failed' || $status == 'failed')) {
-			return __( 'Unfortunately your order cannot be processed as the originating bank/merchant has declined your transaction. Please attempt your purchase again.', WC_DNA_Payments::$text_domain );
+			return __( 'Unfortunately your order cannot be processed as the originating bank/merchant has declined your transaction. Please attempt your purchase again.', 'dna-payments-gateway-for-woocommerce' );
 		}
 		return $text;
 	}
@@ -228,8 +227,8 @@ class WC_DNA_Payments {
 
 	public static function add_custom_elements() {
 		echo '<div class="dnapayments-footer" style="display: none">';
-		echo '<p>' . esc_html__( 'Powered by', \WC_DNA_Payments::$text_domain ) . '</p>';
-		echo '<img src="' . esc_url( plugins_url( 'assets/img/dnapayments-logo.svg', WC_DNA_MAIN_FILE ) ) . '" alt="' . esc_attr__( 'DNA Payments', \WC_DNA_Payments::$text_domain ) . '" />';
+		echo '<p>' . esc_html__( 'Powered by', 'dna-payments-gateway-for-woocommerce' ) . '</p>';
+		echo '<img src="' . esc_url( plugins_url( 'assets/img/dnapayments-logo.svg', WC_DNA_MAIN_FILE ) ) . '" alt="' . esc_attr__( 'DNA Payments', 'dna-payments-gateway-for-woocommerce' ) . '" />';
 		echo '</div>';
 	}
 

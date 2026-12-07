@@ -91,7 +91,8 @@ class ActionHandlers {
 
         if( $paymentMethod === 'paypal' && !\WC_DNA_Payments_Order_Admin_Helpers::isValidStatusPayPalStatus($order) ) {
             $paypalCaptureStatus = $order->get_meta( 'paypal_capture_status', true );
-            $order->add_order_note( sprintf( __('DNA Payments: Paypal payment could not be captured with status: %s', \WC_DNA_Payments::$text_domain ), $paypalCaptureStatus) );
+            // translators: %s: PayPal capture status.
+            $order->add_order_note( sprintf( __('DNA Payments: Paypal payment could not be captured with status: %s', 'dna-payments-gateway-for-woocommerce' ), $paypalCaptureStatus) );
             $this->gateway->logger->info('Capture skipped: PayPal status is not valid for capture', array_merge($context, [
                 'payment_method' => $paymentMethod,
                 'paypal_capture_status' => $paypalCaptureStatus
@@ -121,7 +122,8 @@ class ActionHandlers {
                 $this->gateway->logger->info('Capture successful', array_merge($context, [
                     'new_transaction_id' => $new_transaction_id
                 ]));
-                $order->add_order_note(sprintf(__( 'DNA Payments: Payment was charged (Transaction ID: %s). Order status updated from %s to %s. Source: %s.', \WC_DNA_Payments::$text_domain ), $new_transaction_id, ucfirst($previous_status), ucfirst($next_status), 'capture_payment' ));
+                // translators: %1$s: transaction ID, %2$s: previous order status, %3$s: new order status, %4$s: source of the update.
+                $order->add_order_note(sprintf(__( 'DNA Payments: Payment was charged (Transaction ID: %1$s). Order status updated from %2$s to %3$s. Source: %4$s.', 'dna-payments-gateway-for-woocommerce' ), $new_transaction_id, ucfirst($previous_status), ucfirst($next_status), 'capture_payment' ));
                 $order->update_meta_data( '_dnapayments_state', 'charged' );
                 $order->set_transaction_id( $new_transaction_id );
                 $order->save();
@@ -156,7 +158,8 @@ class ActionHandlers {
 
             if( $paymentMethod === 'paypal' && !\WC_DNA_Payments_Order_Admin_Helpers::isValidStatusPayPalStatus($order) ) {
                 $paypalCaptureStatus = $order->get_meta( 'paypal_capture_status', true );
-                $order->add_order_note( sprintf( __( 'DNA Payments: Paypal payment could not be refund/cancel with status: %s', \WC_DNA_Payments::$text_domain ), $paypalCaptureStatus) );
+                // translators: %s: PayPal capture status.
+                $order->add_order_note( sprintf( __( 'DNA Payments: Paypal payment could not be refund/cancel with status: %s', 'dna-payments-gateway-for-woocommerce' ), $paypalCaptureStatus) );
                 $order->save();
                 return;
             }
@@ -184,7 +187,7 @@ class ActionHandlers {
         if ( in_array($state, ['charged', 'authorized']) ) {
             $this->gateway->orderHelper->payment_complete( $order, $info, $state === 'charged', 'prevent_auto_cancel' );
         } else if ( $state === 'failed' ) {
-            $order->update_status( 'failed', __( 'DNA Payments: Marked as failed to prevent automatic cancellation.', \WC_DNA_Payments::$text_domain ) );
+            $order->update_status( 'failed', __( 'DNA Payments: Marked as failed to prevent automatic cancellation.', 'dna-payments-gateway-for-woocommerce' ) );
             $order->update_meta_data('_dnapayments_state', 'failed');
             $order->save();
         }

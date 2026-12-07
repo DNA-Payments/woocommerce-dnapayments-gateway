@@ -222,11 +222,11 @@ class WebhooksInit {
 
         if ( ! in_array( $page, array( 'checkout', 'pay_for_order', 'change_payment_method', 'add_payment_method' ), true )
             || ! in_array( $state, array( 'success', 'failed' ), true ) ) {
-            wp_die( esc_html__( 'Not found.', \WC_DNA_Payments::$text_domain ), '', array( 'response' => 404 ) );
+            wp_die( esc_html__( 'Not found.', 'dna-payments-gateway-for-woocommerce' ), '', array( 'response' => 404 ) );
         }
 
         if ( in_array( $page, array( 'change_payment_method', 'add_payment_method' ), true ) && ! is_user_logged_in() ) {
-            wp_die( esc_html__( 'Authentication required.', \WC_DNA_Payments::$text_domain ), '', array( 'response' => 403 ) );
+            wp_die( esc_html__( 'Authentication required.', 'dna-payments-gateway-for-woocommerce' ), '', array( 'response' => 403 ) );
         }
 
         // Handle add-payment-method flow
@@ -247,12 +247,12 @@ class WebhooksInit {
             : wc_get_order( $order_id );
 
         if ( ! $order_id || ! $order instanceof \WC_Order ) {
-            wp_die( esc_html__( 'Not found.', \WC_DNA_Payments::$text_domain ), '', array( 'response' => 404 ) );
+            wp_die( esc_html__( 'Not found.', 'dna-payments-gateway-for-woocommerce' ), '', array( 'response' => 404 ) );
             return;
         }
 
         if ( ! Helper::current_user_can_access_order( $order, $order_key ) ) {
-            wp_die( esc_html__( 'Access denied.', \WC_DNA_Payments::$text_domain ), '', array( 'response' => 403 ) );
+            wp_die( esc_html__( 'Access denied.', 'dna-payments-gateway-for-woocommerce' ), '', array( 'response' => 403 ) );
             return;
         }
 
@@ -261,7 +261,7 @@ class WebhooksInit {
             $subscription = $order;
 
             if ( ! $subscription instanceof \WC_Subscription ) {
-                wp_die( esc_html__( 'Not found.', \WC_DNA_Payments::$text_domain ), '', array( 'response' => 404 ) );
+                wp_die( esc_html__( 'Not found.', 'dna-payments-gateway-for-woocommerce' ), '', array( 'response' => 404 ) );
                 return;
             }
 
@@ -367,24 +367,24 @@ class WebhooksInit {
         if ( empty( $order_id ) ) {
             $order_id = \WC_DNA_Payments_Order_Admin_Helpers::findOrderByOrderNumber( $input_order_number );
             if ( empty( $order_id ) ) {
-                throw new \Exception( $return_subscription ? 'Subscription' : 'Order' . ' ID could not be determined for invoiceId: ' . $input['invoiceId'], 400 );
+                throw new \Exception( esc_html( $return_subscription ? 'Subscription' : 'Order' . ' ID could not be determined for invoiceId: ' . $input['invoiceId'] ), 400 );
             }
         }
 
         if ( $return_subscription ) {
             $subscription = $this->gateway->subscriptionHelper->get_subscription( $order_id );
             if ( ! $subscription ) {
-                throw new \Exception( 'Subscription not found for ID: ' . $order_id, 400 );
+                throw new \Exception( esc_html( 'Subscription not found for ID: ' . $order_id ), 400 );
             }
             if ( $input_order_number !== $subscription->get_order_number() ) {
-                throw new \Exception( 'Subscription number mismatch: expected ' . $subscription->get_order_number() . ', got ' . $input_order_number, 400 );
+                throw new \Exception( esc_html( 'Subscription number mismatch: expected ' . $subscription->get_order_number() . ', got ' . $input_order_number ), 400 );
             }
             return $subscription;
         }
 
         $order = wc_get_order( $order_id );
         if ( ! $order ) {
-            throw new \Exception( 'Order not found for ID: ' . $order_id, 400 );
+            throw new \Exception( esc_html( 'Order not found for ID: ' . $order_id ), 400 );
         }
         $this->validate_input_against_order( $input, $order );
         return $order;
@@ -400,15 +400,15 @@ class WebhooksInit {
         $order_currency = strtoupper( $order->get_currency() );
 
         if ( $input_order_number !== $order_number ) {
-            throw new \Exception( 'Order number mismatch: expected ' . $order_number . ', got ' . $input_order_number, 400 );
+            throw new \Exception( esc_html( 'Order number mismatch: expected ' . $order_number . ', got ' . $input_order_number ), 400 );
         }
 
         if ( $input_total === null || $input_total !== $order_total ) {
-            throw new \Exception( 'Order total mismatch: expected ' . $order_total . ', got ' . $input_total, 400 );
+            throw new \Exception( esc_html( 'Order total mismatch: expected ' . $order_total . ', got ' . $input_total ), 400 );
         }
 
         if ( $input_currency === null || $input_currency !== $order_currency ) {
-            throw new \Exception( 'Order currency mismatch: expected ' . $order_currency . ', got ' . $input_currency, 400 );
+            throw new \Exception( esc_html( 'Order currency mismatch: expected ' . $order_currency . ', got ' . $input_currency ), 400 );
         }
     }
 

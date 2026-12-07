@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+
 class WC_Gateway_DNA_GooglePay extends WC_Gateway_DNA_Base_Payment_Component {
 
     public function __construct() {

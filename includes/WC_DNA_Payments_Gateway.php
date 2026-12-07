@@ -337,8 +337,8 @@ class WC_DNA_Payments_Gateway extends WC_Gateway_Abstract_Dnapayments {
                 return $this->process_cancel($order);
             }
 
-            $message = __( 'Partial cancellation of this transaction is not allowed.', 'woocommerce-gateway-dna' );
-			throw new Exception( $message );
+            $message = __( 'Partial cancellation of this transaction is not allowed.', 'dna-payments-gateway-for-woocommerce' );
+			throw new Exception( esc_html( $message ) );
         }
 
         try {
@@ -664,10 +664,10 @@ class WC_DNA_Payments_Gateway extends WC_Gateway_Abstract_Dnapayments {
 
                 $order->read_meta_data(true);
                 if ( $order->get_status() === 'checkout-draft' ) {
-                    $order->update_status( 'pending', __( 'DNA Payments: Order status changed to pending during payment initiation.', \WC_DNA_Payments::$text_domain ) );
+                    $order->update_status( 'pending', __( 'DNA Payments: Order status changed to pending during payment initiation.', 'dna-payments-gateway-for-woocommerce' ) );
                 }
                 $order->update_meta_data('_dnapayments_state', 'initiated');
-                $order->add_order_note(__( 'DNA Payments: Payment initiated. Awaiting customer action.', \WC_DNA_Payments::$text_domain ));
+                $order->add_order_note(__( 'DNA Payments: Payment initiated. Awaiting customer action.', 'dna-payments-gateway-for-woocommerce' ));
                 $order->save();
                 $this->logger->info( 'Payment initiated for order #' . $order->get_id() . ' with amount ' . $order->get_total() . ' ' . $order->get_currency() );
 
@@ -749,7 +749,7 @@ class WC_DNA_Payments_Gateway extends WC_Gateway_Abstract_Dnapayments {
         <div class="dna-source-errors" role="alert"></div>
 
         <div id="dna-card-cvc-token-container" class="form-row" style="display: none">
-            <label for="dna-card-cvc-token"><?php esc_html_e( 'Card code (CVC)', 'woocommerce-gateway-dna' ); ?></label>
+            <label for="dna-card-cvc-token"><?php esc_html_e( 'Card code (CVC)', 'dna-payments-gateway-for-woocommerce' ); ?></label>
             <div id="dna-card-cvc-token" class="wc-classic-dnapayments-gateway-input"></div>
         </div>
 
@@ -758,25 +758,25 @@ class WC_DNA_Payments_Gateway extends WC_Gateway_Abstract_Dnapayments {
 
             <div class="wc-classic-dnapayments-card-elements">
                 <div class="wc-classic-dnapayments-gateway-container">
-                    <label for="dna-card-number"><?php esc_html_e( 'Card number', 'woocommerce-gateway-dna' ); ?></label>
+                    <label for="dna-card-number"><?php esc_html_e( 'Card number', 'dna-payments-gateway-for-woocommerce' ); ?></label>
                     <div class="wc-classic-dnapayments-gateway-input-container">
                     <div id="dna-card-number" class="wc-classic-dnapayments-gateway-input"></div>
-                        <img id="dna-card-selected" class="wc-dnapayments-card-selected" src="<?php echo esc_url( WC_DNA_Payments::plugin_url() . '/assets/img/schemes/none.svg' ); ?>" alt="<?php esc_attr_e( 'Selected card', \WC_DNA_Payments::$text_domain ); ?>" />
+                        <img id="dna-card-selected" class="wc-dnapayments-card-selected" src="<?php echo esc_url( WC_DNA_Payments::plugin_url() . '/assets/img/schemes/none.svg' ); ?>" alt="<?php esc_attr_e( 'Selected card', 'dna-payments-gateway-for-woocommerce' ); ?>" />
                     </div>
                 </div>
 
                 <div class="wc-classic-dnapayments-gateway-container">
-                    <label for="dna-card-name"><?php esc_html_e( 'Cardholder name', 'woocommerce-gateway-dna' ); ?></label>
+                    <label for="dna-card-name"><?php esc_html_e( 'Cardholder name', 'dna-payments-gateway-for-woocommerce' ); ?></label>
                     <div id="dna-card-name" class="wc-classic-dnapayments-gateway-input"></div>
                 </div>
 
                 <div class="wc-classic-dnapayments-gateway-container wc-classic-dnapayments-card-element-small">
-                    <label for="dna-card-exp"><?php esc_html_e( 'Expiry date', 'woocommerce-gateway-dna' ); ?></label>
+                    <label for="dna-card-exp"><?php esc_html_e( 'Expiry date', 'dna-payments-gateway-for-woocommerce' ); ?></label>
                     <div id="dna-card-exp" class=" wc-classic-dnapayments-gateway-input"></div>
                 </div>
 
                 <div class="wc-classic-dnapayments-gateway-container wc-classic-dnapayments-card-element-small">
-                    <label for="dna-card-cvc"><?php esc_html_e( 'Card code (CVC)', 'woocommerce-gateway-dna' ); ?></label>
+                    <label for="dna-card-cvc"><?php esc_html_e( 'Card code (CVC)', 'dna-payments-gateway-for-woocommerce' ); ?></label>
                     <div id="dna-card-cvc" class="wc-classic-dnapayments-gateway-input"></div>
                 </div>
             </div>

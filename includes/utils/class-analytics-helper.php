@@ -2,6 +2,10 @@
 
 namespace WCPG_DNA_Payments\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+
 class AnalyticsHelper {
 
 	const TELEMETRY_API_URL_PROD = 'https://telemetry-api.dnapayments.com/v1/cms-plugins-versions';
@@ -25,7 +29,7 @@ class AnalyticsHelper {
 			'integrationType'     	=> $integration_type,
 			'terminalId'			=> $terminal_id,
 			'phpVersion'          	=> phpversion(),
-			'domainName'   			=> isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : parse_url( site_url(), PHP_URL_HOST ),
+			'domainName'   			=> isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : wp_parse_url( site_url(), PHP_URL_HOST ),
 			'pluginVersion'     	=> $this->get_plugin_version(),
 			'cmsPlatformName'   	=> 'WordPress',
 			'cmsPlatformVersion'	=> get_bloginfo( 'version' ),
@@ -108,14 +112,14 @@ class AnalyticsHelper {
 		$response = wp_remote_post( $url, $args );
 
 		if ( is_wp_error( $response ) ) {
-			throw new \Exception( 'Request failed: ' . $response->get_error_message() );
+			throw new \Exception( 'Request failed: ' . esc_html( $response->get_error_message() ) );
 		}
 
 		$status_code = wp_remote_retrieve_response_code( $response );
 		$body        = wp_remote_retrieve_body( $response );
 
 		if ( $status_code !== 200 ) {
-			throw new \Exception( 'Telemetry API Error [' . $status_code . ']: ' . $body );
+			throw new \Exception( 'Telemetry API Error [' . (int) $status_code . ']: ' . esc_html( $body ) );
 		}
 
 		return json_decode( $body, true );

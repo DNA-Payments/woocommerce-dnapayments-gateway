@@ -26,7 +26,7 @@ class WC_Gateway_DNA_Base_Payment_Component extends WC_Gateway_Abstract_Dnapayme
 
         $this->method_description = sprintf(
             /* translators: 1) HTML anchor open tag 2) HTML anchor closing tag */
-                __( 'All other general DNA Payments settings can be adjusted %1$shere%2$s ', WC_DNA_Payments::$text_domain ),
+                __( 'All other general DNA Payments settings can be adjusted %1$shere%2$s ', 'dna-payments-gateway-for-woocommerce' ),
                 '<a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=dnapayments' ) ) . '">',
                 '</a>'
             );
@@ -41,24 +41,25 @@ class WC_Gateway_DNA_Base_Payment_Component extends WC_Gateway_Abstract_Dnapayme
     public function init_form_fields() {
         $this->form_fields = array(
             'enabled' => array(
-               'title'       => __( 'Enable Gateway', WC_DNA_Payments::$text_domain ),
-               'label'       => __( 'Enable the ' . $this->method_title, WC_DNA_Payments::$text_domain ),
+               'title'       => __( 'Enable Gateway', 'dna-payments-gateway-for-woocommerce' ),
+               // translators: %s: payment method title.
+               'label'       => sprintf( __( 'Enable the %s', 'dna-payments-gateway-for-woocommerce' ), $this->method_title ),
                'type'        => 'checkbox',
                'description' => '',
                'default'     => 'no'
             ),
             'title' => array(
-               'title'       => __( 'Title', WC_DNA_Payments::$text_domain ),
+               'title'       => __( 'Title', 'dna-payments-gateway-for-woocommerce' ),
                'type'        => 'text',
-               'description' => __( 'This controls the title which the user sees during checkout.', WC_DNA_Payments::$text_domain ),
+               'description' => __( 'This controls the title which the user sees during checkout.', 'dna-payments-gateway-for-woocommerce' ),
                'default'     => $this->method_title,
                'desc_tip'    => true,
             ),
             'description' => array(
-               'title'       => __( 'Description', WC_DNA_Payments::$text_domain ),
+               'title'       => __( 'Description', 'dna-payments-gateway-for-woocommerce' ),
                'type'        => 'text',
                'desc_tip'    => true,
-               'description' => __( 'This controls the description which the user sees during checkout.', WC_DNA_Payments::$text_domain ),
+               'description' => __( 'This controls the description which the user sees during checkout.', 'dna-payments-gateway-for-woocommerce' ),
                'default'     => '',
             )
          );
@@ -99,7 +100,7 @@ class WC_Gateway_DNA_Base_Payment_Component extends WC_Gateway_Abstract_Dnapayme
         if ( $gateway ) {
             return $gateway->process_refund( $order_id, $amount, $reason );
         }
-        return new WP_Error( 'dnapayments_error', __( 'Unable to process refund: Main payment gateway not available.', WC_DNA_Payments::$text_domain ) );
+        return new WP_Error( 'dnapayments_error', __( 'Unable to process refund: Main payment gateway not available.', 'dna-payments-gateway-for-woocommerce' ) );
     }
 
     /**
@@ -115,7 +116,7 @@ class WC_Gateway_DNA_Base_Payment_Component extends WC_Gateway_Abstract_Dnapayme
         }
         return array(
             'result'   => 'failure',
-            'messages' => __( 'Unable to process payment: Main payment gateway not available.', WC_DNA_Payments::$text_domain )
+            'messages' => __( 'Unable to process payment: Main payment gateway not available.', 'dna-payments-gateway-for-woocommerce' )
         );
 	}
 

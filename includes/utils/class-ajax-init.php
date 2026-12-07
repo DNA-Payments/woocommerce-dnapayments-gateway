@@ -77,7 +77,7 @@ class AjaxInit {
 
             if ( ! $order instanceof \WC_Order ) {
                 wp_send_json_error( array(
-                    'errors' => array( __( 'Order not found.', \WC_DNA_Payments::$text_domain ) ),
+                    'errors' => array( __( 'Order not found.', 'dna-payments-gateway-for-woocommerce' ) ),
                 ), 404 );
             }
 
@@ -88,7 +88,7 @@ class AjaxInit {
                     );
                 }
                 wp_send_json_error( array(
-                    'errors' => array( __( 'You are not allowed to access this order.', \WC_DNA_Payments::$text_domain ) ),
+                    'errors' => array( __( 'You are not allowed to access this order.', 'dna-payments-gateway-for-woocommerce' ) ),
                 ), 403 );
             }
 
@@ -119,7 +119,7 @@ class AjaxInit {
                 'page' => $page,
             ) );
 
-            $order->add_order_note( sprintf( __( 'DNA Payments: Fetched payment and auth data', \WC_DNA_Payments::$text_domain )) );
+            $order->add_order_note( sprintf( __( 'DNA Payments: Fetched payment and auth data', 'dna-payments-gateway-for-woocommerce' )) );
             $order->save();
 
 			wp_send_json_success( array(
@@ -181,7 +181,7 @@ class AjaxInit {
 
         if ( ! is_user_logged_in() ) {
             wp_send_json_error( array(
-                'errors' => array( __( 'Authentication required.', \WC_DNA_Payments::$text_domain ) ),
+                'errors' => array( __( 'Authentication required.', 'dna-payments-gateway-for-woocommerce' ) ),
             ), 403 );
         }
 
@@ -218,13 +218,13 @@ class AjaxInit {
 
             if ( ! $order instanceof \WC_Order ) {
                 wp_send_json_error( array(
-                    'errors' => array( __( 'Order not found.', \WC_DNA_Payments::$text_domain ) ),
+                    'errors' => array( __( 'Order not found.', 'dna-payments-gateway-for-woocommerce' ) ),
                 ), 404 );
             }
 
             if ( ! $this->current_user_can_access_order( $order ) ) {
                 wp_send_json_error( array(
-                    'errors' => array( __( 'You are not allowed to access this order.', \WC_DNA_Payments::$text_domain ) ),
+                    'errors' => array( __( 'You are not allowed to access this order.', 'dna-payments-gateway-for-woocommerce' ) ),
                 ), 403 );
             }
 
@@ -240,7 +240,7 @@ class AjaxInit {
                 // Refresh order data
                 $order = wc_get_order( $order_id );
                 $status = $order->get_status();
-                $message = __( 'Refreshed order data', \WC_DNA_Payments::$text_domain );
+                $message = __( 'Refreshed order data', 'dna-payments-gateway-for-woocommerce' );
             }
 
             $success = $status !== 'failed';

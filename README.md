@@ -1,4 +1,4 @@
-# WooCommerce DNA Payments Gateway
+# DNA Payments Gateway for WooCommerce
 
 This plugin integrates the DNA Payments gateway into WooCommerce, supporting both block-based and shortcode-based checkout pages.
 

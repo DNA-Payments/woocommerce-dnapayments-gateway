@@ -227,7 +227,7 @@ class PaymentTokenHelper {
         }
 
         if ( !empty($error_message) ) {
-            throw new \Exception('Invalid card data provided: ' . $error_message);
+            throw new \Exception('Invalid card data provided: ' . esc_html( $error_message ));
         }
 
         return true;

@@ -247,7 +247,7 @@ class PaymentDataHelper {
         $image_url = $image_id ? wp_get_attachment_image_url( $image_id, 'full' ) : '';
         
         // Get product name and remove emojis
-        $product_name = $product->get_name() ? wp_strip_all_tags($product->get_name()) : __('Item', 'woocommerce');
+        $product_name = $product->get_name() ? wp_strip_all_tags($product->get_name()) : __('Item', 'dna-payments-gateway-for-woocommerce');
         $product_name = Helper::remove_non_latin1( $product_name );
 
         return array(

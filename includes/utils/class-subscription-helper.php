@@ -133,7 +133,7 @@ class SubscriptionHelper {
             $payment_meta[ $subscription->get_payment_method() ] = array(
                 'post_meta' => array(                    
                     Helper::META_TOKEN => array(
-                        'label' => __( 'DNA Payments Payment Token', \WC_DNA_Payments::$text_domain ),
+                        'label' => __( 'DNA Payments Payment Token', 'dna-payments-gateway-for-woocommerce' ),
                         'value' => $subscription->get_meta( Helper::META_TOKEN ) ?? '',
                     ),
                 ),
@@ -164,11 +164,11 @@ class SubscriptionHelper {
             $subscription->set_requires_manual_renewal( true );
 
             // Add an Order Note for Admins
-            $subscription->add_order_note( __( 'DNA Payments: Subscription payment token changed, but the new token is missing Parent transaction ID. Switched to Manual Renewal to ensure customer authentication on next payment.', \WC_DNA_Payments::$text_domain ) );
+            $subscription->add_order_note( __( 'DNA Payments: Subscription payment token changed, but the new token is missing Parent transaction ID. Switched to Manual Renewal to ensure customer authentication on next payment.', 'dna-payments-gateway-for-woocommerce' ) );
 
             // Add a Customer Notice if they are currently logged in (e.g., on My Account page)
             if ( is_user_logged_in() && ! defined( 'DOING_CRON' ) ) {
-                wc_add_notice( __( 'Your subscription payment method has been updated, but you may need to verify your card details to ensure future renewals process successfully.', \WC_DNA_Payments::$text_domain ), 'notice' );
+                wc_add_notice( __( 'Your subscription payment method has been updated, but you may need to verify your card details to ensure future renewals process successfully.', 'dna-payments-gateway-for-woocommerce' ), 'notice' );
             }
         }
 
@@ -190,7 +190,8 @@ class SubscriptionHelper {
         $card_type = $subscription->get_meta( Helper::META_CARD_TYPE );
         $card_last4 = $subscription->get_meta( Helper::META_CARD_LAST4 );
         if ( ! empty( $card_type ) && ! empty( $card_last4 ) ) {
-            $payment_method_to_display = sprintf( __( '%s (%s ending in %s)', \WC_DNA_Payments::$text_domain ), $subscription->get_payment_method_title(), $card_type, $card_last4 );
+            // translators: %1$s: payment method title, %2$s: card type, %3$s: last four digits of the card.
+            $payment_method_to_display = sprintf( __( '%1$s (%2$s ending in %3$s)', 'dna-payments-gateway-for-woocommerce' ), $subscription->get_payment_method_title(), $card_type, $card_last4 );
         }
         return $payment_method_to_display;
     }
@@ -314,7 +315,8 @@ class SubscriptionHelper {
                     [ 'errorMessage' => $e->getMessage() ]
                 )
             );
-            $renewal_order->update_status( 'failed', sprintf( __( 'DNA Payments: %s failed: %s', \WC_DNA_Payments::$text_domain ), $name, $e->getMessage() ) );
+            // translators: %1$s: name of the payment action, %2$s: error message.
+            $renewal_order->update_status( 'failed', sprintf( __( 'DNA Payments: %1$s failed: %2$s', 'dna-payments-gateway-for-woocommerce' ), $name, $e->getMessage() ) );
         }
     }
 

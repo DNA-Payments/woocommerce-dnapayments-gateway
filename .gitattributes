@@ -1,0 +1,9 @@
+# Files left out of release archives (GitHub "Download ZIP", git archive).
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.nvmrc export-ignore
+/.prettierrc.json export-ignore
+/vendor/dna/dnapayments-sdk-php/.gitignore export-ignore
+/vendor/dna/dnapayments-sdk-php/tests export-ignore
+/vendor/psr/http-message/docs export-ignore
+/vendor/symfony/deprecation-contracts/.gitignore export-ignore

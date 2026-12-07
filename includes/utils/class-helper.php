@@ -149,11 +149,11 @@ class Helper {
         $input = json_decode( $result_string, true );
 
         if ( json_last_error() !== JSON_ERROR_NONE ) {
-            throw new \Exception( json_last_error() );
+            throw new \Exception( (int) json_last_error() );
         }
 
         if ( is_null( $input ) ) {
-            throw new \Exception( __( 'Invalid JSON format', \WC_DNA_Payments::$text_domain ) );
+            throw new \Exception( esc_html__( 'Invalid JSON format', 'dna-payments-gateway-for-woocommerce' ) );
         }
 
         return $input;
@@ -189,7 +189,7 @@ class Helper {
 
     public static function build_invoice_id_with_prefix($prefix) {
         $delimiter = '|';
-        $unique = function_exists('wp_generate_uuid4') ? wp_generate_uuid4() : date('d-m-y h:i:s');
+        $unique = function_exists('wp_generate_uuid4') ? wp_generate_uuid4() : gmdate('d-m-y h:i:s');
         $prefix_str = trim(strval($prefix));
 
         // If prefix is empty, return only the unique part without delimiter

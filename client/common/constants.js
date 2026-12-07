@@ -6,7 +6,7 @@ export const GATEWAY_ID_ALIPAY = 'dnapayments_alipay'
 export const GATEWAY_ID_WECHAT_PAY = 'dnapayments_wechat_pay'
 export const GATEWAY_ID_ALIPAY_PLUS = 'dnapayments_alipay_plus'
 
-export const TEXT_DOMAIN = 'woocommerce-gateway-dna'
+export const TEXT_DOMAIN = 'dna-payments-gateway-for-woocommerce'
 
 export const HOSTED_FIELD_IDS = {
     number: `wc-${GATEWAY_ID}-card-number-hosted`,

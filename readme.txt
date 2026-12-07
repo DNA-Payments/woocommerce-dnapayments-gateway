@@ -1,20 +1,20 @@
-=== WooCommerce DNA Payments Gateway ===
+=== DNA Payments Gateway for WooCommerce ===
 Contributors: dnapayments
-Tags: payment gateway, credit card, woocommerce, dna payments, apple pay, google pay
-Requires at least: 4.2
-Tested up to: 6.5
+Tags: woocommerce, payment gateway, dna payments, apple pay, google pay
+Requires at least: 6.1
+Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 4.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 4.8
-WC tested up to: 9.4
+WC tested up to: 11.2
 
 Take credit card payments on your store with DNA Payments gateway. Supports Apple Pay and Google Pay.
 
 == Description ==
 
-The WooCommerce DNA Payments Gateway plugin integrates the DNA Payments gateway into your WooCommerce store, supporting both block-based and shortcode-based checkout pages.
+The DNA Payments Gateway for WooCommerce plugin integrates the DNA Payments gateway into your WooCommerce store, supporting both block-based and shortcode-based checkout pages.
 
 = Features =
 
@@ -27,7 +27,7 @@ The WooCommerce DNA Payments Gateway plugin integrates the DNA Payments gateway 
 
 = Requirements =
 
-* WordPress 4.2 or higher
+* WordPress 6.1 or higher
 * WooCommerce 4.8 or higher
 * PHP 7.4 or higher
 * A DNA Payments merchant account
@@ -436,6 +436,40 @@ For support, please contact DNA Payments directly through their website at https
 
 = 4.0.0 =
 Major update with improved structure, better Apple Pay and Google Pay support, and numerous bug fixes. This version includes significant improvements to payment processing and checkout experience.
+
+== External services ==
+
+This plugin connects your store to DNA Payments, the payment service that processes the payments. A DNA Payments merchant account is required. The plugin does not work without these connections.
+
+= DNA Payments API =
+
+Used to authenticate your store and to create, capture, refund and cancel payments.
+
+* Hosts: `api.dnapayments.com` and `oauth.dnapayments.com` (in test mode: `test-api.dnapayments.com` and `test-oauth.dnapayments.com`).
+* When: when a customer pays or saves a card, when a subscription renews, and when you capture, refund or cancel a payment.
+* Data sent: your DNA Payments credentials and terminal ID, and the details needed to process the payment: order number, amount, currency, order items, and the customer's name, email, phone number, billing address and delivery address.
+
+= DNA Payments checkout scripts =
+
+Used to show the card fields and the Apple Pay, Google Pay, PayPal, Alipay and WeChat Pay buttons.
+
+* Host: `pay.dnapayments.com`.
+* When: the scripts are loaded in the customer's browser on the cart, checkout, pay for order and add payment method pages.
+* Data sent: card details are typed into fields hosted by DNA Payments and go directly from the customer's browser to DNA Payments; they do not pass through your store. As with any script loaded from another host, DNA Payments receives the customer's IP address and browser information. When a wallet is enabled, the DNA Payments component for that wallet connects to the wallet provider.
+
+= Plugin version reporting =
+
+Used by DNA Payments to support merchants and to plan compatibility.
+
+* Host: `telemetry-api.dnapayments.com` (in test mode: `test-telemetry-api.dnapayments.com`).
+* When: during the first payment after the plugin is set up, and again only when one of the values below changes.
+* Data sent: your site's domain name, your terminal ID, the integration type selected in the settings, and the versions of this plugin, WordPress, WooCommerce and PHP. No customer or order data is included.
+
+DNA Payments [Terms of Use](https://www.dnapayments.com/page/terms-use) and [Privacy Policy](https://www.dnapayments.com/page/privacy-policy).
+
+== Development ==
+
+The JavaScript in `assets/js` is compiled from the source files in the `client` folder. To rebuild it, run `npm install`, then `npm run build` and `npm run build:classic`.
 
 == Privacy Policy ==
 

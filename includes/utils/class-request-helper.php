@@ -88,20 +88,20 @@ class RequestHelper {
 
     private function handle_response( $response ): array {
         if ( is_wp_error( $response ) ) {
-            throw new \Exception( 'Request failed: ' . $response->get_error_message() );
+            throw new \Exception( 'Request failed: ' . esc_html( $response->get_error_message() ) );
         }
     
         $status_code = wp_remote_retrieve_response_code( $response );
         $body        = wp_remote_retrieve_body( $response );
     
         if ( $status_code < 200 || $status_code >= 300 ) {
-            throw new \Exception( 'API Error [' . $status_code . ']: ' . $body );
+            throw new \Exception( 'API Error [' . (int) $status_code . ']: ' . esc_html( $body ) );
         }
     
         $decoded = json_decode( $body, true );
     
         if ( json_last_error() !== JSON_ERROR_NONE ) {
-            throw new \Exception( 'Invalid JSON response: ' . json_last_error_msg() );
+            throw new \Exception( 'Invalid JSON response: ' . esc_html( json_last_error_msg() ) );
         }
     
         return $decoded;

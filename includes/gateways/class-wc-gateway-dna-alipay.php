@@ -1,9 +1,13 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+
 /**
  * Alipay Payment Gateway
  *
- * @package WooCommerce DNA Payments Gateway
+ * @package DNA Payments Gateway for WooCommerce
  */
 
 class WC_Gateway_DNA_Alipay extends WC_Gateway_DNA_Base_Payment_Component {

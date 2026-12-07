@@ -1,9 +1,13 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+
 /**
  * WeChat Pay Payment Gateway
  *
- * @package WooCommerce DNA Payments Gateway
+ * @package DNA Payments Gateway for WooCommerce
  */
 
 class WC_Gateway_DNA_WeChat_Pay extends WC_Gateway_DNA_Base_Payment_Component {

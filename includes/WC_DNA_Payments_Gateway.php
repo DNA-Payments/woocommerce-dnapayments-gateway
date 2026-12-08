@@ -480,9 +480,22 @@ class WC_DNA_Payments_Gateway extends WC_Gateway_Abstract_Dnapayments {
         wp_enqueue_script( 'woocommerce_dnapayments_preloader' );
 
         if (is_add_payment_method_page()) {
-            wp_register_script('woocommerce_dna_payment', plugins_url('assets/js/classic/dna-payments-add-card.js', WC_DNA_MAIN_FILE), array('jquery', 'dna-payment-api', 'dna-hosted-fields') , \WC_DNA_Payments::$version, true);
+            $add_card_wallets = $this->configHelper->get_add_card_wallets();
+            $add_card_deps    = array( 'jquery', 'dna-payment-api', 'dna-hosted-fields' );
 
-            $dna_params = $this->get_settings_for_frontend();
+            if ( in_array( 'dnapayments_google_pay', $add_card_wallets, true ) ) {
+                $add_card_deps[] = 'dna-google-pay';
+            }
+            if ( in_array( 'dnapayments_apple_pay', $add_card_wallets, true ) ) {
+                $add_card_deps[] = 'dna-apple-pay';
+            }
+
+            wp_register_script('woocommerce_dna_payment', plugins_url('assets/js/classic/dna-payments-add-card.js', WC_DNA_MAIN_FILE), $add_card_deps, \WC_DNA_Payments::$version, true);
+
+            $dna_params = array_merge(
+                $this->get_settings_for_frontend(),
+                array( 'add_card_wallets' => $add_card_wallets )
+            );
         } else {
             wp_register_script('woocommerce_dna_payment', plugins_url('assets/js/classic/dna-payments.js', WC_DNA_MAIN_FILE), array('jquery', 'dna-hosted-fields', 'dna-google-pay', 'dna-apple-pay', 'dna-paypal', 'dna-alipay-wechat-pay', 'dna-payment-api') , \WC_DNA_Payments::$version, true);
 
@@ -738,8 +751,35 @@ class WC_DNA_Payments_Gateway extends WC_Gateway_Abstract_Dnapayments {
             echo '</div>';
         }
 
+        if ( is_add_payment_method_page() ) {
+            $this->add_card_wallets_form();
+        }
+
 		ob_end_flush();
 	}
+
+    /**
+     * Renders containers for the wallet buttons that can save a card on the
+     * "Add payment method" page. Only wallets allowed by the terminal and enabled
+     * in WooCommerce get a container; the buttons themselves are mounted by
+     * dna-payments-add-card.js, which also reveals the block once at least one
+     * wallet is usable in the current browser (e.g. Apple Pay only in Safari).
+     */
+    public function add_card_wallets_form() {
+        $wallets = $this->configHelper->get_add_card_wallets();
+
+        if ( empty( $wallets ) ) {
+            return;
+        }
+        ?>
+        <div class="wc-dnapayments-add-card-wallets" style="display: none">
+            <p class="wc-dnapayments-add-card-wallets-title"><?php esc_html_e( 'Or save a card with', \WC_DNA_Payments::$text_domain ); ?></p>
+            <?php foreach ( $wallets as $wallet_id ) : ?>
+                <div id="<?php echo esc_attr( $wallet_id . '_container' ); ?>" class="wc-dnapayments-add-card-wallet" style="display: none"></div>
+            <?php endforeach; ?>
+        </div>
+        <?php
+    }
 
     /**
 	 * Renders the Hosted fields form.

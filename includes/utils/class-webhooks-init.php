@@ -162,7 +162,23 @@ class WebhooksInit {
             $log_context = $this->get_webhook_log_context( $data );
             $this->gateway->logger->info( $name . ' started', $log_context );
 
-            $this->gateway->paymentTokenHelper->add_token( $data, $this->gateway->id );
+            $custom_data = Helper::parse_merchant_custom_data( $data );
+            if ( ! empty( $custom_data['error'] ) ) {
+                $this->gateway->logger->error( $custom_data['error'], $log_context );
+            }
+
+            // Always the main gateway: cards verified through Google Pay / Apple Pay are
+            // stored as ordinary DNA Payments cards, never under the wallet gateways.
+            // allowedRecurring keeps the parent transaction ID needed for renewals.
+            $token_result = $this->gateway->paymentTokenHelper->add_token(
+                $data,
+                $this->gateway->id,
+                (bool) $custom_data['allowed_recurring']
+            );
+
+            if ( ! empty( $token_result['error'] ) ) {
+                $this->gateway->logger->error( $name . ': card token not saved. Error: ' . $token_result['error'], $log_context );
+            }
 
             $this->gateway->logger->info( $name . ' finished', $log_context );
 

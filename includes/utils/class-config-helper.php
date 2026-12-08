@@ -211,4 +211,65 @@ class ConfigHelper {
 
         return '';
     }
+
+    /**
+     * Wallet gateways that can save a card on the "Add payment method" page,
+     * keyed by the matching key in the terminal's paymentMethodsSettings.
+     *
+     * @var array<string, string>
+     */
+    public const ADD_CARD_WALLETS = array(
+        'dnapayments_google_pay' => 'googlepay',
+        'dnapayments_apple_pay'  => 'applepay',
+    );
+
+    /**
+     * Whether the terminal allows a card to be saved through the given wallet.
+     *
+     * A wallet qualifies only when its own terminal settings are active and allow
+     * verification; the bankCard settings are not used as a fallback.
+     *
+     * @param string $method Key in paymentMethodsSettings: 'googlepay' or 'applepay'.
+     * @return bool
+     */
+    public function is_wallet_verification_allowed( string $method ): bool {
+        $config   = $this->get_terminal_config();
+        $settings = $config['paymentMethodsSettings'][ $method ] ?? null;
+
+        return is_array( $settings )
+            && ( $settings['status'] ?? '' ) === 'active'
+            && ( $settings['allowVerification'] ?? false ) === true;
+    }
+
+    /**
+     * Whether the wallet's own WooCommerce gateway is enabled in WooCommerce > Settings > Payments.
+     *
+     * @param string $gateway_id Wallet gateway ID, e.g. 'dnapayments_google_pay'.
+     * @return bool
+     */
+    public function is_wallet_gateway_enabled( string $gateway_id ): bool {
+        $gateways = WC()->payment_gateways()->payment_gateways();
+
+        return isset( $gateways[ $gateway_id ] ) && 'yes' === $gateways[ $gateway_id ]->enabled;
+    }
+
+    /**
+     * Wallet gateway IDs that may be offered on the "Add payment method" page.
+     *
+     * A wallet is offered only when both hold: the terminal allows verification through it
+     * (see is_wallet_verification_allowed()) and the merchant has enabled its gateway in WooCommerce.
+     *
+     * @return string[] Subset of the keys of ADD_CARD_WALLETS.
+     */
+    public function get_add_card_wallets(): array {
+        $wallets = array();
+
+        foreach ( self::ADD_CARD_WALLETS as $gateway_id => $method ) {
+            if ( $this->is_wallet_verification_allowed( $method ) && $this->is_wallet_gateway_enabled( $gateway_id ) ) {
+                $wallets[] = $gateway_id;
+            }
+        }
+
+        return $wallets;
+    }
 }

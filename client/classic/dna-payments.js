@@ -23,6 +23,7 @@ import { tryParse } from '../common/try-parse'
 import { checkApplePayAvailability } from '../common/validater'
 import { GATEWAY_ID_GOOGLE_PAY, GATEWAY_ID_APPLE_PAY, GATEWAY_ID_PAYPAL, GATEWAY_ID_ALIPAY, GATEWAY_ID_WECHAT_PAY, GATEWAY_ID_ALIPAY_PLUS } from '../common/constants'
 import { addGatewayId, setNonces } from '../common/utils'
+import { preloadSdk } from '../common/preload-sdk'
 
 /* global wc_checkout_params */
 /* global wc_dna_params */
@@ -183,6 +184,11 @@ jQuery(function ($) {
                 }
                 default:
                     placeOrderBtn.removeAttribute('disabled')
+
+                    // Redirect and lightbox open the payment window through the SDK core.
+                    if (!isHostedFields) {
+                        preloadSdk({ isTestMode })
+                    }
             }
 
             if (isHostedFields) {

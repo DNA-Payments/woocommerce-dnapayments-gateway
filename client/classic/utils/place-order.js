@@ -1,4 +1,3 @@
-import { debounce } from '../../common/debounce'
 import errors from '../../common/errors'
 import { payHostedFields } from '../../common/pay-hosted-fields'
 import { getSubscriptionPaymentMethods, hasSubscription, getSubscriptionVerificationConfig } from '../../common/subscription'
@@ -22,8 +21,10 @@ export const createPlaceOrder = ({
     cardError,
     fetchPaymentData,
     onComplete,
-}) =>
-    debounce(async (hostedFieldsInstance) => {
+}) => {
+    let isPlacingOrder = false
+
+    async function placeOrder(hostedFieldsInstance) {
         const { isTestMode, integrationType, terminalConfig, autoRedirectDelayInMs, paymentMethodsSettings } =
             getGlobalVariables()
 
@@ -153,4 +154,21 @@ export const createPlaceOrder = ({
                 window.DNAPayments.openPaymentPage({ ...paymentData, auth })
                 setFormLoading(false)
         }
-    })
+    }
+
+    // Start at once and ignore submits made while an attempt is still under way. This was a
+    // 300 ms trailing debounce, which made every payment wait that long before it began.
+    return async (hostedFieldsInstance) => {
+        if (isPlacingOrder) {
+            return
+        }
+
+        isPlacingOrder = true
+
+        try {
+            await placeOrder(hostedFieldsInstance)
+        } finally {
+            isPlacingOrder = false
+        }
+    }
+}

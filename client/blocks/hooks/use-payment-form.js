@@ -10,6 +10,7 @@ import { useEffect, useCallback } from '@wordpress/element'
 import { useCheckoutValidation } from './use-checkout-validation'
 import { tryParse } from '../../common/try-parse'
 import { payHostedFields } from '../../common/pay-hosted-fields'
+import { preloadSdk } from '../../common/preload-sdk'
 import errors from '../../common/errors'
 import { completePayment } from '../../common/complete-payment'
 import { shouldHideOrderLines } from '../../common/validater'
@@ -58,6 +59,14 @@ export const usePaymentForm = ({ props, hostedFieldsInstance, gatewayId }) => {
         [activePaymentMethod, gatewayId, setExpressPaymentError],
     )
     useCheckoutValidation({ onCheckoutValidation, onMessages })
+
+    // Redirect and lightbox open the payment window through the SDK core: fetch it while the
+    // customer is still on the form instead of after the order has been placed.
+    useEffect(() => {
+        if (activePaymentMethod === gatewayId && integrationType !== 'seamless') {
+            preloadSdk({ isTestMode })
+        }
+    }, [activePaymentMethod, gatewayId, integrationType, isTestMode])
 
     useEffect(() => {
         const handler = async () => {

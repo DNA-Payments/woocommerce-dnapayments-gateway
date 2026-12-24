@@ -206,8 +206,11 @@ class WebhooksInit {
      * This method processes the return page after payment flows such as subscription
      * payment method changes, adding a payment method, or paying for an order, or checkout.
      *
-     * Order returns also carry order_key for guest authorization. The state
+     * Order returns also carry order_key to authorize logged-out visitors. The state
      * parameter controls navigation only; it is not proof of payment.
+     *
+     * Visitors who cannot be authorized are sent to My Account to log in. Never send
+     * them to a URL that contains the order key.
      *
      * @return void
      */
@@ -225,12 +228,12 @@ class WebhooksInit {
             wp_die( esc_html__( 'Not found.', \WC_DNA_Payments::$text_domain ), '', array( 'response' => 404 ) );
         }
 
-        if ( in_array( $page, array( 'change_payment_method', 'add_payment_method' ), true ) && ! is_user_logged_in() ) {
-            wp_die( esc_html__( 'Authentication required.', \WC_DNA_Payments::$text_domain ), '', array( 'response' => 403 ) );
-        }
-
         // Handle add-payment-method flow
         if ( $page === 'add_payment_method' ) {
+            if ( ! is_user_logged_in() ) {
+                $this->redirect_to_account_login( wc_get_account_endpoint_url( 'payment-methods' ) );
+            }
+
             if ( $state === 'failed' ) {
                 wc_add_notice( 'Payment method could not be added.', 'error' );
             } else {
@@ -251,9 +254,13 @@ class WebhooksInit {
             return;
         }
 
-        if ( ! Helper::current_user_can_access_order( $order, $order_key ) ) {
-            wp_die( esc_html__( 'Access denied.', \WC_DNA_Payments::$text_domain ), '', array( 'response' => 403 ) );
-            return;
+        // Changing a subscription's payment method always requires its owner; a key is not enough.
+        $can_access = $page === 'change_payment_method'
+            ? Helper::current_user_can_access_order( $order )
+            : Helper::current_user_can_access_order( $order, $order_key );
+
+        if ( ! $can_access ) {
+            $this->redirect_to_account_login( $order->get_view_order_url() );
         }
 
         // Handle subscription change-method flow
@@ -305,6 +312,23 @@ class WebhooksInit {
         }
 
         // No recognized action; terminate to prevent further output
+        exit;
+    }
+
+    /**
+     * Send a visitor to a My Account page, which shows the login form when they are logged out.
+     *
+     * @param string $url My Account URL. Must not contain an order key.
+     * @return void
+     */
+    private function redirect_to_account_login( string $url ) {
+        // Without a session cookie the notice would be lost on redirect.
+        if ( WC()->session && ! WC()->session->has_session() ) {
+            WC()->session->set_customer_session_cookie( true );
+        }
+
+        wc_add_notice( __( 'To see the details, please log in with the account you used.', \WC_DNA_Payments::$text_domain ), 'notice' );
+        wp_safe_redirect( $url );
         exit;
     }
 

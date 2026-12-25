@@ -125,7 +125,8 @@ class WC_DNA_Payments {
 
 	public static function custom_order_received_text($text, $order) {
 		$status = isset($_GET['status']) ? sanitize_text_field($_GET['status']) : '';
-		if ($order && ($order->get_status() == 'failed' || $status == 'failed')) {
+		// $order is empty for logged-out visitors, so the query string has to be enough on its own.
+		if ( $status === 'failed' || ( $order && $order->get_status() === 'failed' ) ) {
 			return __( 'Unfortunately your order cannot be processed as the originating bank/merchant has declined your transaction. Please attempt your purchase again.', WC_DNA_Payments::$text_domain );
 		}
 		return $text;

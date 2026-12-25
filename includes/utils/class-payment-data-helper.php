@@ -375,9 +375,8 @@ class PaymentDataHelper {
             'state'    => $success ? 'success' : 'failed',
         ];
 
-        // Registered customers use ownership checks; only guest orders need a key.
-        if ( $order && (int) $order->get_customer_id() === 0
-            && in_array( $page, array( 'checkout', 'pay_for_order' ), true ) ) {
+        // Registered customers need the key too: they can come back logged out, e.g. in another browser.
+        if ( $order && in_array( $page, array( 'checkout', 'pay_for_order' ), true ) ) {
             $args['order_key'] = $order->get_order_key();
         }
 

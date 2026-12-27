@@ -4,7 +4,7 @@ Tags: payment gateway, credit card, woocommerce, dna payments, apple pay, google
 Requires at least: 4.2
 Tested up to: 6.5
 Requires PHP: 7.4
-Stable tag: 4.4.3
+Stable tag: 4.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 4.8
@@ -74,6 +74,14 @@ For support, please contact DNA Payments directly through their website at https
 3. Apple Pay and Google Pay buttons
 
 == Changelog ==
+
+= 4.4.4 - 2026-12-25 =
+
+= Fixes =
+	- Fixed an issue where customers who returned to the store logged out after a successful payment could see an "Access denied" page instead of their payment result.
+	- Fixed an issue where customers who returned logged out after a declined payment could not see that the payment had failed.
+	- Customers whose access to an order cannot be confirmed are now asked to log in to My Account instead of seeing an error page.
+
 
 = 4.4.3 - 2026-11-26 =
 

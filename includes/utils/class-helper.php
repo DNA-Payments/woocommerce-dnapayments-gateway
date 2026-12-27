@@ -15,13 +15,22 @@ class Helper {
 
     /**
      * Authorize browser access to an order without reading request globals.
-     * Logged-in users cannot use a key to bypass ownership.
+     * Logged-in users cannot use a key to open another customer's order; a valid key
+     * is accepted from logged-out visitors, and from anyone when the order has no owner.
      */
     public static function current_user_can_access_order( \WC_Order $order, string $order_key = '' ): bool {
         $current_user_id = get_current_user_id();
 
         if ( $current_user_id > 0 ) {
-            return $order->get_customer_id() === $current_user_id || current_user_can( 'manage_woocommerce' );
+            $customer_id = (int) $order->get_customer_id();
+
+            if ( $customer_id === $current_user_id || current_user_can( 'manage_woocommerce' ) ) {
+                return true;
+            }
+
+            if ( $customer_id > 0 ) {
+                return false;
+            }
         }
 
         if ( $order_key === '' ) {

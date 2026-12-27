@@ -3,7 +3,7 @@
  * Plugin Name: WooCommerce DNA Payments Gateway
  * Plugin URI: https://www.dnapayments.com
  * Description: Take credit card payments on your store.
- * Version: 4.4.3
+ * Version: 4.4.4
  *
  * Author: DNA Payments Integration
  * Author URI: https://www.dnapayments.com
@@ -52,7 +52,7 @@ class WC_DNA_Payments {
 	public static $name = 'DNA Payments';
 
 	// Plugin version
-	public static $version = '4.4.3';
+	public static $version = '4.4.4';
 
 	// Wordpress supported min version
 	public static $wp_min_version = '4.2';
@@ -125,7 +125,7 @@ class WC_DNA_Payments {
 
 	public static function custom_order_received_text($text, $order) {
 		$status = isset($_GET['status']) ? sanitize_text_field($_GET['status']) : '';
-		// $order is empty for logged-out visitors, so the query string has to be enough on its own.
+		// $order is empty when the visitor may not see the order, so the query string has to be enough on its own.
 		if ( $status === 'failed' || ( $order && $order->get_status() === 'failed' ) ) {
 			return __( 'Unfortunately your order cannot be processed as the originating bank/merchant has declined your transaction. Please attempt your purchase again.', WC_DNA_Payments::$text_domain );
 		}

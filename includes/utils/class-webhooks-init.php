@@ -230,14 +230,15 @@ class WebhooksInit {
 
         // Handle add-payment-method flow
         if ( $page === 'add_payment_method' ) {
-            if ( ! is_user_logged_in() ) {
-                $this->redirect_to_account_login( wc_get_account_endpoint_url( 'payment-methods' ) );
-            }
-
+            // Add the result first, so logged-out visitors also see it above the login form.
             if ( $state === 'failed' ) {
                 wc_add_notice( 'Payment method could not be added.', 'error' );
             } else {
                 wc_add_notice( 'Payment method added successfully.', 'success' );
+            }
+
+            if ( ! is_user_logged_in() ) {
+                $this->redirect_to_account_page( wc_get_account_endpoint_url( 'payment-methods' ) );
             }
 
             wp_safe_redirect( wc_get_account_endpoint_url( 'payment-methods' ) );
@@ -260,7 +261,7 @@ class WebhooksInit {
             : Helper::current_user_can_access_order( $order, $order_key );
 
         if ( ! $can_access ) {
-            $this->redirect_to_account_login( $order->get_view_order_url() );
+            $this->redirect_to_account_page( $order->get_view_order_url() );
         }
 
         // Handle subscription change-method flow
@@ -321,13 +322,16 @@ class WebhooksInit {
      * @param string $url My Account URL. Must not contain an order key.
      * @return void
      */
-    private function redirect_to_account_login( string $url ) {
-        // Without a session cookie the notice would be lost on redirect.
-        if ( WC()->session && ! WC()->session->has_session() ) {
-            WC()->session->set_customer_session_cookie( true );
+    private function redirect_to_account_page( string $url ) {
+        if ( WC()->session ) {
+            // Without a session cookie the notice would be lost on redirect.
+            if ( ! WC()->session->has_session() ) {
+                WC()->session->set_customer_session_cookie( true );
+            }
+
+            wc_add_notice( __( 'To see the details, please log in with the account you used.', \WC_DNA_Payments::$text_domain ), 'notice' );
         }
 
-        wc_add_notice( __( 'To see the details, please log in with the account you used.', \WC_DNA_Payments::$text_domain ), 'notice' );
         wp_safe_redirect( $url );
         exit;
     }

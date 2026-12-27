@@ -2,6 +2,14 @@
 
 Changelog
 
+2026-12-25 - version 4.4.4
+
+= Fixes =
+	- Fixed an issue where customers who returned to the store logged out after a successful payment could see an "Access denied" page instead of their payment result.
+	- Fixed an issue where customers who returned logged out after a declined payment could not see that the payment had failed.
+	- Customers whose access to an order cannot be confirmed are now asked to log in to My Account instead of seeing an error page.
+
+
 2026-11-26 - version 4.4.3
 
 = Fixes =

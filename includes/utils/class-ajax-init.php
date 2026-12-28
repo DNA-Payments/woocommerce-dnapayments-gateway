@@ -10,7 +10,7 @@ use WCPG_DNA_Payments\Utils\Helper;
 
 class AjaxInit {
 	/**
-     * @var WC_DNA_Payments_Gateway
+     * @var \WC_DNA_Payments_Gateway
      */
     public $gateway;
 
@@ -91,6 +91,17 @@ class AjaxInit {
                 }
                 wp_send_json_error( array(
                     'errors' => array( __( 'You are not allowed to access this order.', \WC_DNA_Payments::$text_domain ) ),
+                ), 403 );
+            }
+
+            // "page" comes from the browser. Without this check any order could get a zero-amount card verification.
+            if ( $page === 'change_payment_method' && ! $this->gateway->permissionHelper->can_change_payment_method( $order ) ) {
+                $this->gateway->logger->warning( 'Change payment method request rejected', array(
+                    'order_id' => $order->get_id(),
+                    'user_id'  => get_current_user_id(),
+                ) );
+                wp_send_json_error( array(
+                    'errors' => array( __( 'You cannot change the payment method of this order.', \WC_DNA_Payments::$text_domain ) ),
                 ), 403 );
             }
 
@@ -200,6 +211,23 @@ class AjaxInit {
         }
 
         $user_id    = get_current_user_id();
+
+        if ( ! $this->gateway->permissionHelper->can_add_payment_method() ) {
+            $this->gateway->logger->warning( 'Add-card request rejected by add_payment_method_access setting', array(
+                'user_id' => $user_id,
+                'access'  => $this->gateway->permissionHelper->get_add_card_access(),
+            ) );
+            wp_send_json_error( array(
+                'errors' => array( __( 'You cannot add a new payment method at this time.', \WC_DNA_Payments::$text_domain ) ),
+            ), 403 );
+        }
+
+        if ( ! $this->gateway->permissionHelper->register_card_attempt() ) {
+            wp_send_json_error( array(
+                'errors' => array( __( 'You have tried to add a card too many times. Please try again later.', \WC_DNA_Payments::$text_domain ) ),
+            ), 429 );
+        }
+
         $invoice_id = Helper::build_invoice_id_with_prefix($user_id);
 		$customer 	= new \WC_Customer( $user_id );
 
@@ -294,6 +322,6 @@ class AjaxInit {
 	 */
 	private function current_user_can_access_order( \WC_Order $order ): bool {
 		$order_key = Helper::get_posted_value( 'order_key' );
-		return Helper::current_user_can_access_order( $order, $order_key );
+		return $this->gateway->permissionHelper->can_access_order( $order, $order_key );
 	}
 }

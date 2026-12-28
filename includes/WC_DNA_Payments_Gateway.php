@@ -127,6 +127,11 @@ class WC_DNA_Payments_Gateway extends WC_Gateway_Abstract_Dnapayments {
      */
     public $subscriptionHelper;
 
+    /**
+     * @var \WCPG_DNA_Payments\Utils\PermissionHelper
+     */
+    public $permissionHelper;
+
     public function __construct() {
 
         $this->id = 'dnapayments';
@@ -167,6 +172,7 @@ class WC_DNA_Payments_Gateway extends WC_Gateway_Abstract_Dnapayments {
         $this->configHelper = new WCPG_DNA_Payments\Utils\ConfigHelper( $this );
         $this->paymentTokenHelper = new WCPG_DNA_Payments\Utils\PaymentTokenHelper( $this );
         $this->subscriptionHelper = new WCPG_DNA_Payments\Utils\SubscriptionHelper( $this );
+        $this->permissionHelper = new WCPG_DNA_Payments\Utils\PermissionHelper( $this );
 
         // Define gateway support features
         $this->supports = array( 
@@ -250,6 +256,12 @@ class WC_DNA_Payments_Gateway extends WC_Gateway_Abstract_Dnapayments {
 			if (!$is_admin && !$has_dna_email) {
 				return false;
 			}
+		}
+
+		// Hide the gateway on My Account > Add payment method for customers not allowed to add cards.
+		if ( function_exists( 'is_add_payment_method_page' ) && is_add_payment_method_page()
+			&& ! $this->permissionHelper->can_add_payment_method() ) {
+			return false;
 		}
 
 		return true;

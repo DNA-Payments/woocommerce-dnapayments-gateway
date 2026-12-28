@@ -11,7 +11,7 @@ use WCPG_DNA_Payments\Utils\Helper;
 class OrderHelper {
 
 	/**
-     * @var WC_DNA_Payments_Gateway
+     * @var \WC_DNA_Payments_Gateway
      */
     public $gateway;
 

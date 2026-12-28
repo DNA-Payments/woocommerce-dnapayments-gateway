@@ -11,7 +11,7 @@ use WCPG_DNA_Payments\Utils\Helper;
 class WebhooksInit {
 
 	/**
-     * @var WC_DNA_Payments_Gateway
+     * @var \WC_DNA_Payments_Gateway
      */
     public $gateway;
 
@@ -257,8 +257,8 @@ class WebhooksInit {
 
         // Changing a subscription's payment method always requires its owner; a key is not enough.
         $can_access = $page === 'change_payment_method'
-            ? Helper::current_user_can_access_order( $order )
-            : Helper::current_user_can_access_order( $order, $order_key );
+            ? $this->gateway->permissionHelper->can_access_order( $order )
+            : $this->gateway->permissionHelper->can_access_order( $order, $order_key );
 
         if ( ! $can_access ) {
             $this->redirect_to_account_page( $order->get_view_order_url() );
@@ -480,7 +480,6 @@ class WebhooksInit {
             array(
                 'status' => $e->getCode() ? $e->getCode() : 500,
                 'plugin_version' => \WC_DNA_Payments::$version,
-                'stack_trace' => $e->getTraceAsString(),
             )
         );
     }

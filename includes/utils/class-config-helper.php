@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class ConfigHelper {
 
 	/**
-     * @var WC_DNA_Payments_Gateway
+     * @var \WC_DNA_Payments_Gateway
      */
     public $gateway;
 
@@ -22,7 +22,7 @@ class ConfigHelper {
     /**
      * Constructor
      * 
-     * @param WC_DNA_Payments_Gateway $gateway The gateway instance
+     * @param \WC_DNA_Payments_Gateway $gateway The gateway instance
      */
     public function __construct( $gateway ) {
         $this->gateway = $gateway;

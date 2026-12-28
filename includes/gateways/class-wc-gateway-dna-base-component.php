@@ -15,7 +15,7 @@ class WC_Gateway_DNA_Base_Payment_Component extends WC_Gateway_Abstract_Dnapayme
 	/**
 	 * Reference to the main DNA Payments gateway.
 	 *
-	 * @var WC_DNA_Payments_Gateway
+	 * @var \WC_DNA_Payments_Gateway
 	 */
 	protected $dnapayments_gateway;
 

@@ -13,7 +13,7 @@ class RequestHelper {
 	const REQUEST_TIMEOUT = 5;
 
 	/**
-     * @var WC_DNA_Payments_Gateway
+     * @var \WC_DNA_Payments_Gateway
      */
     public $gateway;
 

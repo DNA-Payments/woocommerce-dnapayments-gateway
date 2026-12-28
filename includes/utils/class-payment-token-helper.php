@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class PaymentTokenHelper {
 
     /**
-     * @var WC_DNA_Payments_Gateway
+     * @var \WC_DNA_Payments_Gateway
      */
     public $gateway;
 
@@ -19,7 +19,7 @@ class PaymentTokenHelper {
     /**
      * Constructor
      *
-     * @param WC_DNA_Payments_Gateway $gateway The gateway instance
+     * @param \WC_DNA_Payments_Gateway $gateway The gateway instance
      */
     public function __construct( \WC_DNA_Payments_Gateway $gateway ) {
         $this->gateway = $gateway;

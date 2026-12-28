@@ -76,14 +76,6 @@ function get_dnapayments_admin_fields($is_subscriptions_enabled = false) {
                 "seamless" => __("Hosted Fields", \WC_DNA_Payments::$text_domain),
             ],
         ],
-        "enabled_saved_cards" => [
-            "title" => __("Enable saved cards", \WC_DNA_Payments::$text_domain),
-            "label" => __("Enable payment via saved cards", \WC_DNA_Payments::$text_domain),
-            "type" => "checkbox",
-            "description" => $is_subscriptions_enabled ? __("Subscriptions require saved cards for renewals.", \WC_DNA_Payments::$text_domain) : "",
-            "default" => $is_subscriptions_enabled ? "yes" : "no",
-            "custom_attributes" => $is_subscriptions_enabled ? ["disabled" => "disabled"] : [],
-        ],
         "enable_ajax_order_status_update" => array(
             "title"   => __( 'Enable frontend order status update (AJAX)', \WC_DNA_Payments::$text_domain ),
             "type"    => "checkbox",
@@ -161,6 +153,49 @@ function get_dnapayments_admin_fields($is_subscriptions_enabled = false) {
             "type"        => "text",
             "description" => __( "Overrides the checkout “Place order” button label when DNA Payments is selected. Leave empty to use the default WooCommerce label.", \WC_DNA_Payments::$text_domain ),
             "default"     => "",
+        ],
+        // Keep this section last: every field after a "title" field is shown under it.
+        "saved_cards_section" => [
+            "title" => __("Saved cards", \WC_DNA_Payments::$text_domain),
+            "type" => "title",
+            "description" => __("Settings for customers' saved cards and for card verification requests.", \WC_DNA_Payments::$text_domain),
+        ],
+        "enabled_saved_cards" => [
+            "title" => __("Enable saved cards", \WC_DNA_Payments::$text_domain),
+            "label" => __("Enable payment via saved cards", \WC_DNA_Payments::$text_domain),
+            "type" => "checkbox",
+            "description" => $is_subscriptions_enabled ? __("Subscriptions require saved cards for renewals.", \WC_DNA_Payments::$text_domain) : "",
+            "default" => $is_subscriptions_enabled ? "yes" : "no",
+            "custom_attributes" => $is_subscriptions_enabled ? ["disabled" => "disabled"] : [],
+        ],
+        "add_payment_method_access" => [
+            "title" => __("Who can add cards in My Account", \WC_DNA_Payments::$text_domain),
+            "type" => "select",
+            "class" => "wc-enhanced-select",
+            "description" => __(
+                "Card verification on this page could be misused for card testing, so consider restricting access if you notice suspicious attempts. This setting does not affect saving a card at checkout or updating a subscription's payment method.",
+                \WC_DNA_Payments::$text_domain
+            ),
+            "default" => "all",
+            "options" => [
+                "nobody" => __("Nobody", \WC_DNA_Payments::$text_domain),
+                "all" => __("All logged-in customers", \WC_DNA_Payments::$text_domain),
+                "paid_order" => __("Customers with at least one paid order", \WC_DNA_Payments::$text_domain),
+                "account_age" => __("Customers registered at least 24 hours ago", \WC_DNA_Payments::$text_domain),
+            ],
+        ],
+        "add_card_attempts_limit" => [
+            "title" => __("Card verification attempts limit (per customer, 24 hours)", \WC_DNA_Payments::$text_domain),
+            "type" => "number",
+            "description" => __(
+                "Maximum number of times a customer can try to add a card in My Account within 24 hours. A lower value makes card testing harder. A value of 0 or an empty field means no limit.",
+                \WC_DNA_Payments::$text_domain
+            ),
+            "default" => "5",
+            "custom_attributes" => [
+                "min" => "0",
+                "step" => "1",
+            ],
         ],
     ];
 }

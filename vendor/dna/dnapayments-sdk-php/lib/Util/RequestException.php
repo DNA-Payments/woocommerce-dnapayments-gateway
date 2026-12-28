@@ -7,11 +7,16 @@ class RequestException extends \Exception {
 
     public function __construct($data = null, $code_field = 'code')
     {
-        $status = $data['status'];
-        $code= !empty($data['response']) ? $data['response'][$code_field] : 400;
-        $message = !empty($data['response']) ? $data['response']['message'] : 'Server Error';
-        $this->data = $data;
-        $this->status = $status;
+        $data     = is_array($data) ? $data : [];
+        $response = isset($data['response']) && is_array($data['response']) ? $data['response'] : [];
+
+        $this->data   = $data;
+        $this->status = $data['status'] ?? null;
+
+        $message = isset($response['message']) && is_string($response['message']) ? $response['message'] : 'Server Error';
+        // Exception::__construct() requires an int code; DNA error codes may be strings.
+        $code    = isset($response[$code_field]) ? (int) $response[$code_field] : 400;
+
         parent::__construct($message, $code);
     }
 

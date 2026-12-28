@@ -208,10 +208,10 @@ class DNAPayments {
     }
 
     public function get_transactions_by_field($client_token, $field_value, $field_name = null) {
-        $url = self::getPath()->apiUrl . '/v2/transactions/' . $field_value . '/list';
+        $url = self::getPath()->apiUrl . '/v2/transactions/' . rawurlencode($field_value) . '/list';
 
         if ($field_name) {
-            $url .= '?field=' . $field_name;
+            $url .= '?field=' . urlencode($field_name);
         }
 
         $response = HTTPRequester::HTTPGet($url, $this->getJSONHeader($client_token));

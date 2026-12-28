@@ -2,8 +2,8 @@
         "packages": [
                 {
                         "name": "dna/dnapayments-sdk-php",
-                        "version": "2.2.2",
-                        "version_normalized": "2.2.2.0",
+                        "version": "2.2.3",
+                        "version_normalized": "2.2.3.0",
                         "source": {
                                 "type": "git",
                                 "url": "https://github.com/DNA-Payments/dnapayments-sdk-php.git",
@@ -43,7 +43,7 @@
                         "description": "DNA payments library for php",
                         "support": {
                                 "issues": "https://github.com/DNA-Payments/dnapayments-sdk-php/issues",
-                                "source": "https://github.com/DNA-Payments/dnapayments-sdk-php/tree/2.2.2"
+                                "source": "https://github.com/DNA-Payments/dnapayments-sdk-php/tree/2.2.3"
                         },
                         "install-path": "../dna/dnapayments-sdk-php"
                 },

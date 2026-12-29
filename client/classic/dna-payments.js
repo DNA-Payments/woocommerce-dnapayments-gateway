@@ -38,7 +38,6 @@ const page = wc_dna_params.page || ''
 let isUpdating = false // is event updated_checkout will be triggered
 let hostedFieldsInstance = null
 let paymentData = null
-let authData = null
 let paymentMethodsSettings = null
 let isFirstRender = true
 let isRendering = false
@@ -171,7 +170,6 @@ jQuery(function ($) {
                         // scroll to error if rendered payment component disappear because of failed validation
                         showError(messages, shouldScrollToError || Boolean(paymentData))
                         paymentData = null
-                        authData = null
                     } else if (!paymentData || shouldFetchPaymentData) {
                         setFormLoading(true)
                         await fetchPaymentData()
@@ -334,23 +332,22 @@ jQuery(function ($) {
         return formData
     }
 
+    // Payment data to draw the components. The auth token is requested in postProcessPayment().
     async function fetchPaymentData() {
         if (isPayForOrderPage && getOrderIdFromPaymentData(paymentData) === payForOrderId) {
             return true
         }
 
         const { success, data } = await (isPayForOrderPage
-            ? fetchPaymentAndAuthData(payForOrderId, page, payForOrderKey)
+            ? fetchPaymentAndAuthData(payForOrderId, page, payForOrderKey, false)
             : requestActionWithFormData('get_payment_data_from_cart', getCheckoutFormData()))
 
         if (!success) {
             showError(data.errors, true)
             paymentData = null
-            authData = null
         } else {
             hideError()
             paymentData = data.paymentData
-            authData = data.auth || null
             paymentMethodsSettings = data.paymentMethodsSettings || null
         }
 
@@ -359,7 +356,17 @@ jQuery(function ($) {
 
     async function postProcessPayment(selectedGatewayId, storeCardOnFile = undefined) {
         if (isPayForOrderPage) {
-            await fetchPaymentData()
+            // Each payment attempt needs a new token, so do not use saved data here.
+            const { success, data } = await fetchPaymentAndAuthData(payForOrderId, page, payForOrderKey)
+
+            // Keep the data used to draw the components, so the customer can try again.
+            if (!success) {
+                throw new Error(data.errors.join(' '))
+            }
+
+            paymentData = data.paymentData
+            paymentMethodsSettings = data.paymentMethodsSettings || null
+
             return {
                 paymentData: {
                     ...paymentData,
@@ -369,7 +376,8 @@ jQuery(function ($) {
                         gatewayId: selectedGatewayId,
                     }),
                 },
-                auth: authData,
+                auth: data.auth,
+                token: data.auth.access_token,
                 paymentMethodsSettings,
             }
         }
@@ -411,7 +419,6 @@ jQuery(function ($) {
 
         paymentData = result.paymentData
         paymentOrderKey = result.orderKey || ''
-        authData = result.auth
         paymentMethodsSettings = result.paymentMethodsSettings || null
         setNonces(result.nonces)
 

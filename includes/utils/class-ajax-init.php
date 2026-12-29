@@ -71,6 +71,8 @@ class AjaxInit {
 
         $order_id = isset( $_POST['order_id'] ) ? sanitize_text_field( wp_unslash( $_POST['order_id'] ) ) : '';
         $page = isset( $_POST['page'] ) ? sanitize_text_field( wp_unslash( $_POST['page'] ) ) : 'checkout';
+        // "0" when the page only draws the payment components. The token is requested when the customer pays.
+        $is_token_required = ! isset( $_POST['is_token_required'] ) || $_POST['is_token_required'] !== '0';
 
 		try {
 			$order = wc_get_order( $order_id );
@@ -94,33 +96,39 @@ class AjaxInit {
 
             $invoice_id = Helper::build_invoice_id_with_prefix($order->get_order_number());
 
-            // Mirror the veto applied in process_payment(); this flow bypasses it entirely.
-            $can_process = apply_filters(
-                'dnapayments_can_process_payment',
-                true,
-                $order,
-                array(
-                    'gateway_id'        => $this->gateway->id,
-                    'page'              => $page,
-                    'is_block_checkout' => false,
-                )
-            );
+            $auth_data = null;
 
-            if ( is_wp_error( $can_process ) ) {
-                throw new \Exception( $can_process->get_error_message() );
+            if ( $is_token_required ) {
+                // Mirror the veto applied in process_payment(); this flow bypasses it entirely.
+                $can_process = apply_filters(
+                    'dnapayments_can_process_payment',
+                    true,
+                    $order,
+                    array(
+                        'gateway_id'        => $this->gateway->id,
+                        'page'              => $page,
+                        'is_block_checkout' => false,
+                    )
+                );
+
+                if ( is_wp_error( $can_process ) ) {
+                    throw new \Exception( $can_process->get_error_message() );
+                }
+
+                $auth_data = $page === 'change_payment_method'
+                    ? $this->gateway->authDataHelper->get_auth_data( $invoice_id, 0.0, $order->get_currency() )
+                    : $this->gateway->authDataHelper->get_auth_data_from_order( $order );
             }
-
-			$auth_data = $page === 'change_payment_method'
-                ? $this->gateway->authDataHelper->get_auth_data( $invoice_id, 0.0, $order->get_currency() ) 
-                : $this->gateway->authDataHelper->get_auth_data_from_order( $order );
 
 			$payment_data = $this->gateway->paymentDataHelper->get_payment_data_from_order( $order, array(
                 'invoice_id' => $invoice_id,
                 'page' => $page,
             ) );
 
-            $order->add_order_note( sprintf( __( 'DNA Payments: Fetched payment and auth data', \WC_DNA_Payments::$text_domain )) );
-            $order->save();
+            if ( $is_token_required ) {
+                $order->add_order_note( sprintf( __( 'DNA Payments: Fetched payment and auth data', \WC_DNA_Payments::$text_domain )) );
+                $order->save();
+            }
 
 			wp_send_json_success( array(
 				'auth'			=> $auth_data,

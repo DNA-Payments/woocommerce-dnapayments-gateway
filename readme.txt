@@ -4,7 +4,7 @@ Tags: payment gateway, credit card, woocommerce, dna payments, apple pay, google
 Requires at least: 4.2
 Tested up to: 6.5
 Requires PHP: 7.4
-Stable tag: 4.4.4
+Stable tag: 4.4.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 4.8
@@ -74,6 +74,15 @@ For support, please contact DNA Payments directly through their website at https
 3. Apple Pay and Google Pay buttons
 
 == Changelog ==
+
+= 4.4.5 - 2026-12-30 =
+
+= Fixes =
+	- Fixed an issue where payments with wallets, such as Google Pay, Apple Pay, PayPal, Alipay and WeChat Pay, could fail with a missing token error on the "Pay for order" page.
+	- Fixed an issue where trying to pay again on the "Pay for order" page without reloading it used the authentication token from the first attempt. Each attempt now gets a new token.
+	- Fixed an issue where customers could see an "Order not found" error after a successful payment with Alipay, Alipay+ or WeChat Pay.
+	- Fixed an issue where customers could see "Payment failed" after they paid again for a failed order and the payment was successful. A failed order now changes to "Pending payment" when a new payment starts.
+
 
 = 4.4.4 - 2026-12-25 =
 

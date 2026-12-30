@@ -663,7 +663,8 @@ class WC_DNA_Payments_Gateway extends WC_Gateway_Abstract_Dnapayments {
                 }
 
                 $order->read_meta_data(true);
-                if ( $order->get_status() === 'checkout-draft' ) {
+                // A failed order is paid again: "failed" must describe this attempt, not the previous one.
+                if ( $order->has_status( array( 'checkout-draft', 'failed' ) ) ) {
                     $order->update_status( 'pending', __( 'DNA Payments: Order status changed to pending during payment initiation.', \WC_DNA_Payments::$text_domain ) );
                 }
                 $order->update_meta_data('_dnapayments_state', 'initiated');

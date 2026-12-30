@@ -126,6 +126,12 @@ class AjaxInit {
             ) );
 
             if ( $is_token_required ) {
+                // A failed order is paid again: "failed" must describe this attempt, not the previous one.
+                if ( $page === 'pay_for_order' && $order->has_status( 'failed' ) ) {
+                    $order->update_meta_data( '_dnapayments_state', 'initiated' );
+                    $order->update_status( 'pending', __( 'DNA Payments: Order status changed to pending during payment initiation.', \WC_DNA_Payments::$text_domain ) );
+                }
+
                 $order->add_order_note( sprintf( __( 'DNA Payments: Fetched payment and auth data', \WC_DNA_Payments::$text_domain )) );
                 $order->save();
             }
@@ -221,7 +227,16 @@ class AjaxInit {
 
         $result_string = Helper::get_posted_value('wc-' . $this->gateway->id . '-result');
 
+        // Check if AJAX order status update is enabled
+        $is_ajax_update = $this->is_ajax_update_enabled() && $page === 'checkout';
+
 		try {
+            if ( ! $is_ajax_update ) {
+                // Give the webhook time to update the order. Wait before loading the order:
+                // WooCommerce caches it, so loading it again in this request returns the old status.
+                sleep(2);
+            }
+
 			$order 	= wc_get_order( $order_id );
 
             if ( ! $order instanceof \WC_Order ) {
@@ -236,17 +251,11 @@ class AjaxInit {
                 ), 403 );
             }
 
-            // Check if AJAX order status update is enabled and skip is false
-            if ( $this->is_ajax_update_enabled() && $page === 'checkout' ) {
+            if ( $is_ajax_update ) {
                 $result = $this->gateway->orderHelper->process_payment_using_payment_result( $order, $result_string, Helper::get_current_user_id(), 'update_order_status' );
                 $status = $result['status'];
                 $message = $result['message'];
             } else {
-                // Wait for 2 seconds
-                sleep(2);
-
-                // Refresh order data
-                $order = wc_get_order( $order_id );
                 $status = $order->get_status();
                 $message = __( 'Refreshed order data', \WC_DNA_Payments::$text_domain );
             }

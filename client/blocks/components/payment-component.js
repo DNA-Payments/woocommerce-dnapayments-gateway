@@ -4,7 +4,7 @@ import { __ } from '@wordpress/i18n'
 import errors from '../../common/errors'
 import { logError } from '../../common/log'
 import { tryParse } from '../../common/try-parse'
-import { completePayment } from '../../common/complete-payment'
+import { completePayment, getOrderIdFromPaymentData } from '../../common/complete-payment'
 import { debounce } from '../../common/debounce'
 import { addGatewayId, setNonces } from '../../common/utils'
 import { GATEWAY_ID_APPLE_PAY } from '../../common/constants'
@@ -143,6 +143,7 @@ export const PaymentComponent = ({ containerId, componentInstance, gatewayId, er
                         const redirect = paymentDataRef.current?.paymentSettings?.returnUrl
                         await completePayment({
                             paymentResult,
+                            orderId: getOrderIdFromPaymentData(paymentDataRef.current),
                             orderKey: orderKeyRef.current,
                             redirect,
                             setLoading: (isLoading) => setLoadingState(isLoading ? 'loading' : 'done'),

@@ -188,7 +188,7 @@ function get_dnapayments_admin_fields($is_subscriptions_enabled = false) {
             "title" => __("Card verification attempts limit (per customer, 24 hours)", \WC_DNA_Payments::$text_domain),
             "type" => "number",
             "description" => __(
-                "Maximum number of times a customer can try to add a card in My Account within 24 hours. A lower value makes card testing harder. A value of 0 or an empty field means no limit.",
+                "Maximum number of times a customer can try to add a card in My Account or change the card of a subscription within 24 hours. Both pages share this limit. A lower value makes card testing harder. A value of 0 or an empty field means no limit.",
                 \WC_DNA_Payments::$text_domain
             ),
             "default" => "5",

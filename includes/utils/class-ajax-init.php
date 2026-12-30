@@ -107,6 +107,11 @@ class AjaxInit {
 
             $invoice_id = Helper::build_invoice_id_with_prefix($order->get_order_number());
 
+			$payment_data = $this->gateway->paymentDataHelper->get_payment_data_from_order( $order, array(
+                'invoice_id' => $invoice_id,
+                'page' => $page,
+            ) );
+
             $auth_data = null;
 
             if ( $is_token_required ) {
@@ -126,17 +131,17 @@ class AjaxInit {
                     throw new \Exception( $can_process->get_error_message() );
                 }
 
+                // Same limit as "Add payment method": both pages verify a card with a zero amount.
+                if ( $page === 'change_payment_method' && ! $this->gateway->permissionHelper->register_card_attempt() ) {
+                    wp_send_json_error( array(
+                        'errors' => array( __( 'You have tried to add a card too many times. Please try again later.', \WC_DNA_Payments::$text_domain ) ),
+                    ), 429 );
+                }
+
                 $auth_data = $page === 'change_payment_method'
                     ? $this->gateway->authDataHelper->get_auth_data( $invoice_id, 0.0, $order->get_currency() )
                     : $this->gateway->authDataHelper->get_auth_data_from_order( $order );
-            }
 
-			$payment_data = $this->gateway->paymentDataHelper->get_payment_data_from_order( $order, array(
-                'invoice_id' => $invoice_id,
-                'page' => $page,
-            ) );
-
-            if ( $is_token_required ) {
                 // A failed order is paid again: "failed" must describe this attempt, not the previous one.
                 if ( $page === 'pay_for_order' && $order->has_status( 'failed' ) ) {
                     $order->update_meta_data( '_dnapayments_state', 'initiated' );

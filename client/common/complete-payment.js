@@ -7,6 +7,7 @@ import { tryParse } from './try-parse'
  */
 export async function completePayment({
     paymentResult,
+    orderId,
     redirect,
     setLoading = () => {},
     setErrors = () => {},
@@ -29,7 +30,6 @@ export async function completePayment({
     if (paymentResult) {
         setLoading(true)
         try {
-            const orderId = getOrderIdFromPaymentData(paymentResult)
             const { success, data } = await updateOrderStatus(orderId, paymentResult, page, orderKey)
 
             if (success) {

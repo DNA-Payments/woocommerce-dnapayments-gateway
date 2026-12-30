@@ -33,6 +33,7 @@ const payForOrderKey = wc_dna_params.order_key || ''
 const isPayForOrderPage = Boolean(payForOrderId)
 // Updated from the checkout response when a new order is created.
 let paymentOrderKey = payForOrderKey
+let paymentOrderId = payForOrderId // 0 on checkout: set when the order is created
 const page = wc_dna_params.page || ''
 
 let isUpdating = false // is event updated_checkout will be triggered
@@ -101,6 +102,7 @@ jQuery(function ($) {
             }
             completePayment({
                 paymentResult: result.data,
+                orderId: paymentOrderId,
                 orderKey: paymentOrderKey,
                 redirect: result.redirect,
                 setLoading: setFormLoading,
@@ -267,6 +269,7 @@ jQuery(function ($) {
             onPaymentSuccess: (paymentResult) =>
                 completePayment({
                     paymentResult,
+                    orderId: paymentOrderId,
                     orderKey: paymentOrderKey,
                     redirect: paymentData?.paymentSettings?.returnUrl,
                     setLoading: setFormLoading,
@@ -419,6 +422,7 @@ jQuery(function ($) {
 
         paymentData = result.paymentData
         paymentOrderKey = result.orderKey || ''
+        paymentOrderId = getOrderIdFromPaymentData(result.paymentData)
         paymentMethodsSettings = result.paymentMethodsSettings || null
         setNonces(result.nonces)
 

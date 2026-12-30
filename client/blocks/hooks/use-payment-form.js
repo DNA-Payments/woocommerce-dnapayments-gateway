@@ -11,7 +11,7 @@ import { useCheckoutValidation } from './use-checkout-validation'
 import { tryParse } from '../../common/try-parse'
 import { payHostedFields } from '../../common/pay-hosted-fields'
 import errors from '../../common/errors'
-import { completePayment } from '../../common/complete-payment'
+import { completePayment, getOrderIdFromPaymentData } from '../../common/complete-payment'
 import { shouldHideOrderLines } from '../../common/validater'
 import { addGatewayId, setNonces } from '../../common/utils'
 
@@ -190,6 +190,7 @@ export const usePaymentForm = ({ props, hostedFieldsInstance, gatewayId }) => {
 
                             completePayment({
                                 paymentResult: result.data,
+                                orderId: getOrderIdFromPaymentData(paymentData),
                                 orderKey: paymentDetails.orderKey || '',
                                 redirect: result.redirect,
                                 page: 'checkout',

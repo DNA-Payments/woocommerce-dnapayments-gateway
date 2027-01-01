@@ -134,8 +134,11 @@ class OrderHelper {
 
             // Handle saving card tokens. Status "on-hold" means that add_token already processed
             $is_processed = $new_status !== $status && $status === 'on-hold';
-            $should_add_token = $this->gateway->enabled_saved_cards && ( ! empty( $input['storeCardOnFile'] ) || $custom_data['store_card_on_file'] );
-            if ( ! $is_processed && ($should_add_token || $custom_data['allowed_recurring']) ) {
+            // Gate on saved-cards for every branch and bind the token to the order's own customer, never the client accountId; guests never store a card.
+            $owner_id    = (string) $order->get_customer_id();
+            $wants_token = ! empty( $input['storeCardOnFile'] ) || $custom_data['store_card_on_file'] || $custom_data['allowed_recurring'];
+            if ( ! $is_processed && $this->gateway->enabled_saved_cards && $wants_token && $owner_id !== '' && $owner_id !== '0' ) {
+                $input['accountId'] = $owner_id;
                 $token_result = $this->gateway->paymentTokenHelper->add_token($input, $order->get_payment_method(), (bool) ($custom_data['allowed_recurring'] ?? false));
 
                 if ( empty( $token_result['error'] ) ) {

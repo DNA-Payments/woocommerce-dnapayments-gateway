@@ -10,7 +10,7 @@ use WCPG_DNA_Payments\Utils\Helper;
 
 class AjaxInit {
 	/**
-     * @var WC_DNA_Payments_Gateway
+     * @var \WC_DNA_Payments_Gateway
      */
     public $gateway;
 
@@ -94,7 +94,23 @@ class AjaxInit {
                 ), 403 );
             }
 
+            // "page" comes from the browser. Without this check any order could get a zero-amount card verification.
+            if ( $page === 'change_payment_method' && ! $this->gateway->permissionHelper->can_change_payment_method( $order ) ) {
+                $this->gateway->logger->warning( 'Change payment method request rejected', array(
+                    'order_id' => $order->get_id(),
+                    'user_id'  => get_current_user_id(),
+                ) );
+                wp_send_json_error( array(
+                    'errors' => array( __( 'You cannot change the payment method of this order.', \WC_DNA_Payments::$text_domain ) ),
+                ), 403 );
+            }
+
             $invoice_id = Helper::build_invoice_id_with_prefix($order->get_order_number());
+
+			$payment_data = $this->gateway->paymentDataHelper->get_payment_data_from_order( $order, array(
+                'invoice_id' => $invoice_id,
+                'page' => $page,
+            ) );
 
             $auth_data = null;
 
@@ -115,17 +131,17 @@ class AjaxInit {
                     throw new \Exception( $can_process->get_error_message() );
                 }
 
+                // Same limit as "Add payment method": both pages verify a card with a zero amount.
+                if ( $page === 'change_payment_method' && ! $this->gateway->permissionHelper->register_card_attempt() ) {
+                    wp_send_json_error( array(
+                        'errors' => array( __( 'You have tried to add a card too many times. Please try again later.', \WC_DNA_Payments::$text_domain ) ),
+                    ), 429 );
+                }
+
                 $auth_data = $page === 'change_payment_method'
                     ? $this->gateway->authDataHelper->get_auth_data( $invoice_id, 0.0, $order->get_currency() )
                     : $this->gateway->authDataHelper->get_auth_data_from_order( $order );
-            }
 
-			$payment_data = $this->gateway->paymentDataHelper->get_payment_data_from_order( $order, array(
-                'invoice_id' => $invoice_id,
-                'page' => $page,
-            ) );
-
-            if ( $is_token_required ) {
                 // A failed order is paid again: "failed" must describe this attempt, not the previous one.
                 if ( $page === 'pay_for_order' && $order->has_status( 'failed' ) ) {
                     $order->update_meta_data( '_dnapayments_state', 'initiated' );
@@ -200,6 +216,23 @@ class AjaxInit {
         }
 
         $user_id    = get_current_user_id();
+
+        if ( ! $this->gateway->permissionHelper->can_add_payment_method() ) {
+            $this->gateway->logger->warning( 'Add-card request rejected by add_payment_method_access setting', array(
+                'user_id' => $user_id,
+                'access'  => $this->gateway->permissionHelper->get_add_card_access(),
+            ) );
+            wp_send_json_error( array(
+                'errors' => array( __( 'You cannot add a new payment method at this time.', \WC_DNA_Payments::$text_domain ) ),
+            ), 403 );
+        }
+
+        if ( ! $this->gateway->permissionHelper->register_card_attempt() ) {
+            wp_send_json_error( array(
+                'errors' => array( __( 'You have tried to add a card too many times. Please try again later.', \WC_DNA_Payments::$text_domain ) ),
+            ), 429 );
+        }
+
         $invoice_id = Helper::build_invoice_id_with_prefix($user_id);
 		$customer 	= new \WC_Customer( $user_id );
 
@@ -294,6 +327,6 @@ class AjaxInit {
 	 */
 	private function current_user_can_access_order( \WC_Order $order ): bool {
 		$order_key = Helper::get_posted_value( 'order_key' );
-		return Helper::current_user_can_access_order( $order, $order_key );
+		return $this->gateway->permissionHelper->can_access_order( $order, $order_key );
 	}
 }

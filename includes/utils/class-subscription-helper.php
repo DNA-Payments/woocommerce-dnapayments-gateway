@@ -17,7 +17,7 @@ class SubscriptionHelper {
     private static $hooks_initialized = false;
 
     /**
-     * @var WC_DNA_Payments_Gateway
+     * @var \WC_DNA_Payments_Gateway
      */
     private $gateway;
 
@@ -32,7 +32,7 @@ class SubscriptionHelper {
     /**
      * Constructor
      * 
-     * @param WC_DNA_Payments_Gateway $gateway The main gateway instance
+     * @param \WC_DNA_Payments_Gateway $gateway The main gateway instance
      */
     public function __construct( $gateway ) {
         $this->gateway = $gateway;

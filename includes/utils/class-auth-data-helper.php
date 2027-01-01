@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class AuthDataHelper {
 
 	/**
-     * @var WC_DNA_Payments_Gateway
+     * @var \WC_DNA_Payments_Gateway
      */
     public $gateway;
 

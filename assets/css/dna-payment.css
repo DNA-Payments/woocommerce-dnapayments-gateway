@@ -272,3 +272,16 @@
         width: 75%;
     }
 }
+
+/* Add payment method: wallet buttons that save a card */
+.wc-dnapayments-add-card-wallets {
+    margin-top: 1.5em;
+}
+
+.wc-dnapayments-add-card-wallets-title {
+    margin-bottom: 0.75em;
+}
+
+.wc-dnapayments-add-card-wallet + .wc-dnapayments-add-card-wallet {
+    margin-top: 0.75em;
+}
